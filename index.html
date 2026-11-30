@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검정치마 저널</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 색은 세 가지뿐: 먹, 종이, 진달래. 값은 journal.js의 colors에서 온다. */
+:root{--ink:#1b1815;--paper:#e3dfd6;--pink:#d98aa6}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;color:var(--paper);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,select,input{font:inherit}
+
+/* 화면 폭을 다 쓰는 웹사이트. 글자와 여백은 화면 폭에 따라 커지고, 폰 폭(390px)에서도 그대로 읽힌다. */
+#page{position:relative;width:100%;overflow-x:clip;background:var(--ink)}
+#bar{position:fixed;left:0;top:0;z-index:40;height:2px;width:100%;background:#fff;mix-blend-mode:difference;transform-origin:0 50%;transform:scaleX(0)}
+
+/* 면: 검정 면은 비어 있는 면, 종이 면은 인쇄된 면 */
+.sec{position:relative}
+.ink{background:var(--ink);color:var(--paper)}
+.paper{background:var(--paper);color:var(--ink)}
+/* 복사기 질감은 종이 면에만. 점을 뿌린 노이즈가 아니라, 종이 표면의 요철에 비스듬히 빛이 닿은 결이다. */
+.paper::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='8' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='1.6' diffuseConstant='1.13'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+/* 찢긴 선: 아래 면의 색 조각을 위 면 끝에 겹치고 윗변을 불규칙하게 자른다. 모양은 경계마다 다르다. */
+.tear{position:relative;z-index:3;height:32px;margin:-30px 0 -2px;pointer-events:none} /* 아래 면과 2px 겹쳐서 이음매에 실선이 비치지 않게 */
+
+/* 글 조각 */
+.pc{margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;outline:none}
+.f-head{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:-.02em;line-height:1.1}
+.f-body{font-size:clamp(17px,1.3vw,20px);font-weight:400;line-height:1.75;letter-spacing:-.005em;text-align:center;max-width:18em;margin-left:auto;margin-right:auto}
+.f-say{font-size:clamp(19px,1.55vw,24px);font-weight:500;line-height:1.7;letter-spacing:-.005em;text-align:center;max-width:17.5em}
+.f-mono{font-family:"IBM Plex Mono","Pretendard Variable",monospace;font-weight:500;font-size:12px;line-height:1.5;letter-spacing:.04em}
+
+/* ---------- 타이틀: 포스터 한 장 ---------- */
+.poster{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(22px,7vw) 19svh}
+.poster .ln{display:block;width:max-content;white-space:nowrap}
+/* 띠: 가위로 자른 종이라 네 변이 조금씩 비뚤다 */
+.poster .strip{background:var(--pink);padding:.04em .16em .1em;margin:-.1em 0 0 -.08em;transform:rotate(-2.4deg);transform-origin:0 100%;clip-path:polygon(0 5%,99.2% 0,100% 93%,1.4% 100%)}
+body.view .poster .strip{animation:stick .24s .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stick{0%{opacity:0;transform:rotate(-8deg) scale(1.28)}55%{opacity:1}100%{opacity:1;transform:rotate(-2.4deg) scale(1)}}
+.poster .down{position:absolute;left:0;right:0;bottom:50px;text-align:center;font-size:15px}
+
+/* ---------- 스크롤 장면: 무대가 화면에 붙어 있고 스크롤 위치가 진행을 정한다 ---------- */
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.lay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,2.4vw,36px);padding:0 34px;text-align:center}
+.pile{display:flex;flex-direction:column;align-items:center;gap:2px}
+.date{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:clamp(44px,6.2vw,92px);letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;will-change:transform}
+.days{font-family:Anton,sans-serif;font-size:clamp(132px,19vw,280px);line-height:1;letter-spacing:.01em}
+.days small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:600;font-size:clamp(26px,3.2vw,46px);letter-spacing:0;margin-left:.3em}
+/* 가로 선: 점은 앨범, 점 사이 거리는 쉰 시간 */
+.ht{position:relative;width:100%;max-width:980px;height:92px;margin-bottom:26px}
+.ht-seg{position:absolute;top:44px;height:2px;margin-top:-1px;background:var(--paper)}
+.ht-seg.open{background:repeating-linear-gradient(90deg,var(--paper) 0 4px,transparent 4px 9px)}
+.ht-seg.hot{height:calc(2px + var(--hot,0) * 5px);margin-top:calc(-1px - var(--hot,0) * 2.5px)}
+.ht-seg em{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;opacity:0}
+.ht-seg.hot em{opacity:var(--hot,0)}
+.ht-pt{position:absolute;top:44px;width:0;height:0}
+.ht-pt i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--paper)}
+.ht-pt.now i{left:-1px;top:-8px;width:2px;height:16px;border-radius:0}
+.ht-pt span{position:absolute;top:16px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:11px;opacity:.75}
+.stack{display:grid;justify-items:center;align-items:start;min-height:9em;width:100%}
+.stack>*{grid-area:1/1}
+
+/* ---------- 쉬면 잊힌다는데 ---------- */
+.quiet{padding:clamp(128px,18vh,220px) 30px clamp(150px,20vh,240px)}
+.quiet .f-head{font-size:clamp(44px,6vw,96px);text-align:center;margin-bottom:clamp(44px,5vw,72px)}
+.chartwrap{position:relative;flex:none;height:min(52svh,max(420px,36vw));max-width:calc(100% - 8px);aspect-ratio:390/420;margin-top:7svh;container-type:inline-size}
+.chartwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gstage{display:flex;flex-direction:column;align-items:center}
+.caps{position:relative;flex:1;width:100%;display:grid;align-items:center;justify-items:center;padding:0 30px 5svh}
+.caps>*{grid-area:1/1}
+.chartwrap .xl{font:500 11px "IBM Plex Mono","Pretendard Variable",monospace;fill:var(--paper);opacity:.6}
+.chartwrap .bl{font:500 11px "IBM Plex Mono",monospace;fill:var(--paper)}
+.chartwrap .base{stroke:var(--paper);stroke-width:1;stroke-dasharray:3 5}
+.chartwrap .oth{fill:none;stroke:var(--paper);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.chartwrap .me{fill:none;stroke:var(--pink);stroke-linecap:round}
+.chartwrap .dot{fill:var(--pink)}
+.chartwrap .avg{font:500 13px "IBM Plex Mono",monospace;fill:var(--paper);paint-order:stroke;stroke:var(--ink);stroke-width:5px;stroke-linejoin:round}
+.hero{position:absolute;left:7%;top:53%;display:flex;align-items:flex-end;gap:2.6cqw;color:var(--pink);transform-origin:20% 60%;will-change:transform,opacity}
+.hero b{font-family:Anton,sans-serif;font-weight:400;font-size:31cqw;line-height:.9}
+.hero span{font-family:"IBM Plex Mono","Pretendard Variable",monospace;font-weight:500;font-size:max(13px,3.3cqw);letter-spacing:.04em;color:var(--paper);padding-bottom:1.2cqw}
+.name{position:absolute;background:var(--pink);color:var(--ink);font-weight:800;font-size:max(15px,3.8cqw);line-height:1;padding:.45em .65em .5em;white-space:nowrap;clip-path:polygon(1.5% 0,100% 6%,98.5% 100%,0 92%);transform-origin:100% 100%;will-change:transform,opacity}
+
+/* 넓은 화면: 그래프를 크게 왼쪽에, 문장을 오른쪽에 나란히 둔다 */
+@media (min-width:900px){
+  .gstage{flex-direction:row;justify-content:center;align-items:center;gap:6vw;padding:0 5vw}
+  .chartwrap{height:min(80svh,760px);margin-top:0}
+  .caps{flex:0 1 24em;padding:0}
+}
+
+.pending{padding:110px 30px 130px}
+.pending .f-mono{text-align:center;opacity:.6}
+
+@media (prefers-reduced-motion:reduce){
+  body.view .poster .strip{animation:none}
+}
+
+/* ---------- 도구 (독자에게는 보이지 않는 저자용) ---------- */
+#tools{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 11px "IBM Plex Mono","Pretendard Variable",monospace}
+#tools button{border:1px solid rgba(227,223,214,.45);background:#1b1815;color:#e3dfd6;padding:6px 10px;cursor:pointer}
+#tools button[aria-pressed=true]{background:#e3dfd6;color:#1b1815}
+#tools .sw{display:flex}
+#tools .sw button+button{border-left:0}
+body.edit #tools .sw{display:none}
+#status{color:#e3dfd6;background:#1b1815;padding:2px 6px;opacity:.8}
+#status:empty{display:none}
+
+/* 에딧: 연출을 풀고 화면별로 펼친다 */
+body.edit #page{margin-right:320px;width:auto}
+body.edit .stage{position:static;height:auto;overflow:visible}
+body.edit .lay{position:static;padding:0 34px}
+body.edit .pc{cursor:text}
+body.edit .pc:focus,body.edit .pc.sel{outline:1px dashed #3b82f6;outline-offset:4px}
+.card{position:relative;width:100%;padding:54px 0 44px;border-top:1px dashed rgba(127,127,127,.5);display:flex;flex-direction:column;align-items:center;gap:18px}
+.card>.cap{position:absolute;top:12px;left:14px;font:500 11px "IBM Plex Mono","Pretendard Variable",monospace;color:#3b82f6;letter-spacing:.02em}
+.card .note{font:400 12px/1.6 "Pretendard Variable",sans-serif;opacity:.55;max-width:26em;text-align:center;padding:0 24px}
+.card .f-body{padding:0 30px}
+#panel{display:none;position:fixed;top:0;right:0;bottom:0;width:320px;z-index:45;overflow:auto;background:#fff;color:#111;color-scheme:light;padding:14px;font:13px/1.4 "Pretendard Variable",system-ui,sans-serif;border-left:1px solid #ccc}
+body.edit #panel{display:block}
+#panel details{border-bottom:1px solid #e5e5e5;padding:8px 0}
+#panel summary{font-weight:700;cursor:pointer;padding:2px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.row>input,.row>select{width:150px;padding:3px 5px}
+.row>input[type=color]{padding:0;height:26px}
+.row>input[type=checkbox]{width:auto}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#panel button{padding:4px 10px;border:1px solid #bbb;background:#f6f6f6;color:#111;border-radius:0;cursor:pointer}
+.hint{color:#666;margin:6px 0;line-height:1.5}
+</style>
+</head>
+<body class="view">
+<div id="bar"></div>
+<main id="page"></main>
+<aside id="panel" aria-label="편집 도구"></aside>
+<div id="tools">
+  <button id="modeBtn" type="button">에딧</button>
+  <span class="sw" role="group" aria-label="도입부 안 바꿔 보기"><button type="button" data-v="A">도입부 A</button><button type="button" data-v="B">도입부 B</button></span>
+  <span id="status" role="status"></span>
+</div>
+
+<script src="journal.js"></script>
+<script>
+// 배포할 때 false로 바꾸면 에딧과 저자용 버튼이 사라진다.
+const EDITABLE = true;
+
+const FONTS = {
+  head: ['제목 (Black Han Sans)', '"Black Han Sans"'],
+  num: ['숫자 (Anton)', 'Anton'],
+  body: ['본문 (Pretendard)', '"Pretendard Variable",Pretendard'],
+  mono: ['정보 (IBM Plex Mono)', '"IBM Plex Mono","Pretendard Variable"']
+};
+const $ = id => document.getElementById(id);
+const page = $('page'), panel = $('panel');
+let doc, mode = 'view', scenes = [], picked = null, introView = null;
+
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in attrs) { if (k.startsWith('on')) e[k] = attrs[k]; else if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  e.append(...kids.filter(k => k != null && k !== false));
+  return e;
+};
+const S = (tag, a = {}, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const num = v => Number.isFinite(+v) ? +v : 0;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const ramp = (x, a, b) => clamp01((x - a) / (b - a));
+const cleanColor = s => /^#[0-9a-f]{6}$/i.test(s || '') ? s : '';
+const ymd = s => { const [y, m = 1, d = 1] = String(s).split('-').map(Number); return [y, m, d]; };
+const tnum = s => { const [y, m] = ymd(s); return y + (m - 1) / 12; };
+const spanText = (a, z) => { const m = Math.round((z - a) * 12), y = Math.floor(m / 12), r = m % 12; return [y && y + '년', r && r + '개월'].filter(Boolean).join(' '); };
+
+// ---------- 글 조각: 글과 글자 모양을 조각마다 따로 갖는다 ----------
+const owner = new WeakMap();
+function paint(e, o) {
+  e.style.fontFamily = FONTS[o.font] ? FONTS[o.font][1] + ',sans-serif' : '';
+  e.style.fontSize = o.size ? num(o.size) + 'px' : '';
+  e.style.fontWeight = o.weight ? num(o.weight) : '';
+  e.style.lineHeight = o.lh ? num(o.lh) : '';
+  e.style.letterSpacing = o.ls != null && o.ls !== '' ? num(o.ls) + 'em' : '';
+}
+function P(o, cls, tag = 'p') {
+  const e = h(tag, {class: 'pc ' + cls}, String(o.t ?? ''));
+  paint(e, o); owner.set(e, o);
+  if (mode === 'edit') {
+    try { e.contentEditable = 'plaintext-only'; } catch (x) { e.contentEditable = 'true'; }
+    e.setAttribute('role', 'textbox');
+    e.oninput = () => { o.t = e.textContent; fitLines(); save(); };
+    e.addEventListener('focus', () => pick(e));
+    e.addEventListener('pointerdown', () => pick(e)); // 창에 초점이 없어도 누르면 고를 수 있게
+  }
+  return e;
+}
+
+// 찢긴 선: 씨앗이 다르면 모양이 다르다. 열에 한두 번은 크게 뜯긴다.
+function tear(seed, face) {
+  let x = seed * 2654435761 >>> 0;
+  const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const pts = [];
+  for (let px = 0, y = 8 + r() * 12; px < 100; px += 0.12 + r() * 0.95) { y = Math.max(2, Math.min(29, y + (r() - 0.5) * (r() < 0.1 ? 18 : 5))); pts.push(`${px.toFixed(2)}% ${y.toFixed(1)}px`); }
+  const e = h('div', {class: 'tear ' + face, 'aria-hidden': 'true'});
+  e.style.clipPath = `polygon(${pts.join(',')},100% ${(4 + r() * 20).toFixed(1)}px,100% 100%,0 100%)`;
+  return e;
+}
+
+// 에딧에서 연출 구간을 화면별로 펼칠 때 쓰는 틀
+const card = (title, ...kids) => h('div', {class: 'card'}, h('div', {class: 'cap'}, title), ...kids);
+const note = t => h('div', {class: 'note'}, t);
+
+// ---------- 타이틀 ----------
+function poster(s) {
+  const el = h('section', {class: 'sec paper poster'});
+  for (const ln of s.lines) el.append(P(ln, 'f-head ln' + (ln.strip ? ' strip' : ''), 'div'));
+  if (mode === 'view') el.append(h('div', {class: 'f-mono down', 'aria-hidden': 'true'}, '↓'));
+  return el;
+}
+// 포스터 줄이 화면 폭을 넘으면 그 줄만 줄인다 (390px에서 글자가 잘리지 않게)
+function fitLines() {
+  page.querySelectorAll('.poster .ln').forEach(e => {
+    const cs = getComputedStyle(e.parentElement), avail = e.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const o = owner.get(e), size = (num(o.size) || 48) * Math.min(2.5, Math.max(1, page.clientWidth / 390 * 0.62));
+    e.style.fontSize = size + 'px';
+    if (e.offsetWidth > avail) e.style.fontSize = Math.floor(size * avail / e.offsetWidth) + 'px';
+  });
+}
+
+// ---------- 도입부 ----------
+function intro(s) {
+  const v = (mode === 'view' && introView) || (s.variant === 'B' ? 'B' : 'A'), c = s[v], now = new Date();
+  const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage'});
+  root.append(stage);
+  const lay = (...kids) => h('div', {class: 'lay'}, ...kids);
+  const p2 = n => String(n).padStart(2, '0');
+  let total, update;
+
+  if (v === 'A') {
+    const [sy, sm, sd] = ymd(c.start);
+    const months = Math.max(1, (now.getFullYear() - sy) * 12 + now.getMonth() + 1 - sm);
+    const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(sy, sm - 1, sd)) / 864e5);
+    const s1 = P(c.s1, 'f-say'), s3 = P(c.s3, 'f-say'), s4 = P(c.s4, 'f-say'), s5a = P(c.s5a, 'f-say'), s5b = P(c.s5b, 'f-say');
+    const date = h('div', {class: 'date'}), dayEl = h('div', {class: 'days'}, days.toLocaleString('ko-KR'), h('small', {}, '일'));
+    // 가로 선: 처음에는 마지막 앨범부터 오늘까지가 화면 폭 전체다. 뒤로 당기면 이전 앨범들이 왼쪽에서 들어온다.
+    const nowT = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
+    const al = (c.albums || []).map(d => ({d, t: tnum(d)})).filter(a => Number.isFinite(a.t)).sort((a, b) => a.t - b.t), pts = [...al, {t: nowT, now: true}];
+    const segs = pts.slice(1).map((a, i) => h('div', {class: 'ht-seg' + (a.now ? ' open' : '') + (i === num(c.hotGap) ? ' hot' : '')}, h('em', {class: 'f-mono'}, spanText(pts[i].t, a.t))));
+    const dots = pts.map(a => h('div', {class: 'ht-pt' + (a.now ? ' now' : '')}, h('i'), h('span', {class: 'f-mono'}, a.now ? '오늘' : "'" + String(a.d).slice(2, 4))));
+    const ht = h('div', {class: 'ht', role: 'img', 'aria-label': '정규 앨범이 나온 때: ' + al.map(a => a.d).join(', ')}, ...segs, ...dots);
+    const last = al.length ? al.at(-1).t : nowT - 4, first = al.length ? al[0].t : last;
+    const place = q => {
+      const e = q * q * (3 - 2 * q), a = last + (first - 0.9 - last) * e, X = t => (t - a) / (nowT + 0.5 - a) * 100;
+      pts.forEach((p, i) => {
+        const x = X(p.t);
+        dots[i].style.left = x + '%'; dots[i].style.opacity = x < -1 ? 0 : 1;
+        if (i) { const x0 = Math.max(0, X(pts[i - 1].t)); segs[i - 1].style.left = x0 + '%'; segs[i - 1].style.width = Math.max(0, x - x0) + '%'; }
+      });
+    };
+
+    if (mode === 'edit') {
+      place(1); ht.style.setProperty('--hot', 1);
+      stage.append(
+        card('도입부 A / 1. 마지막 앨범', lay(s1)),
+        card('2. 날짜가 흐른다', note(`${sy}. ${p2(sm)}부터 접속한 날까지, 한 달에 ${num(c.pxPerMonth) || 52}px씩 스크롤하는 동안 날짜만 보입니다.`)),
+        card('3. 오늘에서 멈춘다', lay(dayEl, s3), note('날수는 접속한 날 기준으로 계산됩니다.')),
+        card('4. 뒤로 당겨 전체를 본다', lay(ht, s4)),
+        card('5. 다섯 장', lay(h('div', {class: 'pile'}, s5a, s5b))));
+      return root;
+    }
+
+    const vh = () => stage.offsetHeight || innerHeight;
+    const dateL = lay(date), stopL = lay(dayEl, s3), tlL = lay(ht, h('div', {class: 'stack'}, s4, h('div', {class: 'pile'}, s5a, s5b)));
+    stage.append(lay(s1), dateL, stopL, tlL);
+    const L1 = 1.5, L3 = 1.7, L4 = 3.4;
+    const G = () => months * (num(c.pxPerMonth) || 52) / vh(); // 한 달이 일정한 스크롤 거리다
+    total = () => L1 + G() + L3 + L4;
+    update = p => {
+      const T1 = L1, T2 = T1 + G(), T3 = T2 + L3;
+      s1.style.opacity = ramp(p, 0.1, 0.5) * (1 - ramp(p, T1 - 0.35, T1 - 0.05));
+      const m = ramp(p, T1 + 0.1, T2), mi = Math.round(m * months), k = ramp(p, T2, T2 + 0.25), out3 = 1 - ramp(p, T3 - 0.3, T3 - 0.05);
+      date.textContent = m >= 1 ? `${now.getFullYear()}. ${p2(now.getMonth() + 1)}. ${p2(now.getDate())}` : `${sy + Math.floor((sm - 1 + mi) / 12)}. ${p2((sm - 1 + mi) % 12 + 1)}`;
+      dateL.style.opacity = ramp(p, T1, T1 + 0.08) * out3;
+      date.style.transform = `translateY(${-k * 25}svh) scale(${1 - 0.62 * k})`; // 멈춘 날짜는 위로 물러나 작아진다
+      stopL.style.opacity = out3;
+      dayEl.style.opacity = p >= T2 + 0.25 ? 1 : 0; // 흐르던 것이 멈춘 자리라 페이드 없이 그냥 있다
+      s3.style.opacity = ramp(p, T2 + 0.65, T2 + 0.95);
+      tlL.style.opacity = ramp(p, T3, T3 + 0.2);
+      place(ramp(p, T3 + 0.2, T3 + 1.05));
+      const a = T3 + 1.15, hot = ramp(p, a, a + 0.25) * (1 - ramp(p, a + 0.95, a + 1.15));
+      s4.style.opacity = hot; ht.style.setProperty('--hot', hot);
+      const b = T3 + 2.35;
+      s5a.style.opacity = ramp(p, b, b + 0.25);
+      s5b.style.opacity = ramp(p, b + 0.5, b + 0.58); // 한 박자 늦게, 빠르게
+    };
+  } else {
+    const s1 = P(c.s1, 'f-say'), pile = c.pile.map(o => P(o, 'f-say')), s3a = P(c.s3a, 'f-say'), s3b = P(c.s3b, 'f-say'), s4 = P(c.s4, 'f-say');
+    if (mode === 'edit') {
+      stage.append(
+        card('도입부 B / 1. 마지막 공연', lay(s1)),
+        card('2. 하지 않은 일들 (한 줄씩 쌓임)', lay(h('div', {class: 'pile'}, ...pile))),
+        card('3. 더 긴 공백', lay(h('div', {class: 'pile'}, s3a, s3b))),
+        card('4. 다섯 장', lay(s4)));
+      return root;
+    }
+    stage.append(lay(s1), lay(h('div', {class: 'pile'}, ...pile)), lay(h('div', {class: 'pile'}, s3a, s3b)), lay(s4));
+    const A = 1.5, B = A + 0.5 + pile.length * 0.45 + 0.7, C = B + 1.7;
+    total = () => C + 1.2;
+    update = p => {
+      s1.style.opacity = ramp(p, 0.1, 0.5) * (1 - ramp(p, A - 0.35, A - 0.05));
+      const outB = 1 - ramp(p, B - 0.35, B - 0.05);
+      pile.forEach((e, i) => { const q = ramp(p, A + 0.15 + i * 0.45, A + 0.27 + i * 0.45); e.style.opacity = q * outB; e.style.transform = `translateY(${(q - 1) * 9}px)`; }); // 한 줄씩 내려앉는다
+      const outC = 1 - ramp(p, C - 0.35, C - 0.05);
+      s3a.style.opacity = ramp(p, B + 0.05, B + 0.35) * outC;
+      s3b.style.opacity = ramp(p, B + 0.7, B + 0.78) * outC;
+      s4.style.opacity = ramp(p, C + 0.05, C + 0.4);
+    };
+  }
+  const size = () => { root.style.height = `calc(${total() + 1} * 100svh)`; };
+  size(); update(-1);
+  scenes.push({size, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(-r.top / (stage.offsetHeight || innerHeight)); }});
+  return root;
+}
+
+// ---------- 쉬면 잊힌다는데 ----------
+function search(s) {
+  const quiet = h('section', {class: 'sec paper quiet'}, P(s.head, 'f-head', 'h2'), P(s.quiet, 'f-body'));
+  const W = 390, H = 420, X = i => 50 + i * 93, Y = v => 380 - v / 130 * 340;
+  const me = s.teams.find(t => t.name === s.focus), others = s.teams.filter(t => t !== me);
+  const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `음반을 낸 해를 100으로 둔 검색 관심. ${s.teams.map(t => t.name + ' ' + t.v.filter(v => v != null).join(', ')).join(' / ')}`});
+  const xl = (s.xLabels || []).slice(0, 4).map((t, i) => S('text', {x: X(i), y: 406, class: 'xl', 'text-anchor': 'middle'}, t));
+    const base = S('line', {x1: X(0) - 24, x2: X(0) - 24, y1: Y(100), y2: Y(100), class: 'base'});
+  const baseLb = S('text', {x: X(3) + 28, y: Y(100) + 4, class: 'bl'}, '100');
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const lines = others.map(t => {
+    const pts = [[X(0), Y(100)]];
+    for (let i = 0; i < 3 && t.v[i] != null; i++) pts.push([X(i + 1), Y(t.v[i])]);
+    const len = pts.slice(1).reduce((a, p, i) => a + dist(p, pts[i]), 0);
+    return {t, len, el: S('path', {d: pts.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' '), class: 'oth', 'stroke-dasharray': len, 'stroke-dashoffset': len})};
+  });
+  const mp = [[X(0), Y(100)], ...me.v.slice(0, 3).map((v, i) => [X(i + 1), Y(v)])];
+  const segs = mp.slice(1).map((p, i) => { const len = dist(p, mp[i]); return {len, el: S('line', {x1: mp[i][0], y1: mp[i][1], x2: p[0], y2: p[1], class: 'me', 'stroke-width': 3, 'stroke-dasharray': len, 'stroke-dashoffset': len})}; });
+  const dots = mp.map(p => S('circle', {cx: p[0], cy: p[1], r: 5, class: 'dot'}));
+  const avg = (cat, i) => { const xs = others.filter(t => t.cat === cat && t.v[i] != null).map(t => t.v[i]); return Math.round(xs.reduce((a, b) => a + b, 0) / xs.length); };
+  const avgLb = (cat, dy) => [0, 1].map(i => S('text', {x: X(i + 1), y: Y(avg(cat, i)) + dy, class: 'avg', 'text-anchor': 'middle'}, avg(cat, i)));
+  const idolLb = avgLb('idol', 24), indieLb = avgLb('indie', 24);
+  svg.append(...xl, base, baseLb, ...lines.map(l => l.el), ...idolLb, ...indieLb, ...segs.map(g => g.el), ...dots);
+
+  const heroN = h('b'), heroU = h('span'), hero = h('div', {class: 'hero', 'aria-hidden': 'true'}, heroN, heroU);
+  const name = h('div', {class: 'name'}, String(s.focus));
+  name.style.right = (100 - mp[3][0] / W * 100 - 3) + '%'; name.style.top = (mp[3][1] / H * 100 - 11.5) + '%';
+  const wrap = h('div', {class: 'chartwrap'}, svg, hero, name);
+  const caps = s.beats.map(b => P(b, 'f-body cap'));
+  const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage gstage'});
+  root.append(stage);
+  const idx = c => s.beats.findIndex(b => b.cue === c);
+  const BL = 0.95; // 문장 하나가 차지하는 스크롤 길이 (화면 높이의 배수)
+
+  const update = p => {
+    const pb = p / BL, at = (c, a, b) => idx(c) < 0 ? 1 : ramp(pb - idx(c), a, b);
+    xl.forEach(e => { e.style.opacity = 0.6 * ramp(pb, 0, 0.3); });
+    // 재는 방법을 말하는 동안 기준선이 그어진다
+    base.setAttribute('x2', X(0) - 24 + (X(3) - X(0) + 48) * at('base', 0.2, 0.8));
+    baseLb.style.opacity = at('base', 0.8, 0.86);
+    dots[0].style.opacity = at('base', 0.8, 0.86);
+    // 검정치마의 선: 문장마다 한 해씩 그어지고, 닿은 뒤에 숫자가 찍힌다
+    ['y2', 'y3', 'y4'].forEach((c, k) => { segs[k].el.setAttribute('stroke-dashoffset', segs[k].len * (1 - at(c, 0.08, 0.55))); dots[k + 1].style.opacity = at(c, 0.55, 0.56); });
+    let hv = null, st = 1, fade = 1;
+    ['y2', 'y3', 'y4'].forEach((c, k) => { const l = pb - idx(c); if (l >= 0 && l < 1) { hv = k; st = ramp(l, 0.6, 0.74); } });
+    const lo = pb - idx('others');
+    if (hv == null && lo >= 0 && lo < 0.2) { hv = 2; fade = 1 - ramp(lo, 0, 0.18); } // 회색 선이 들어올 자리를 비운다
+    if (hv == null) hero.style.opacity = 0;
+    else {
+      heroN.textContent = me.v[hv]; heroU.textContent = (s.xLabels || [])[hv + 1] || '';
+      hero.style.opacity = (st > 0 ? Math.min(1, st * 4) : 0) * fade;
+      hero.style.transform = `scale(${1 + (1 - st) * 0.45}) rotate(${(1 - st) * -5}deg)`; // 도장처럼 위에서 눌러 찍는다
+    }
+    // 다른 열한 팀: 색 없이 종이색 농도로만
+    const eI = at('idol', 0, 0.2) - at('indie', 0, 0.2), eN = at('indie', 0, 0.2) - at('only', 0, 0.2), eO = at('only', 0, 0.25);
+    lines.forEach((l, k) => {
+      const dr = at('others', 0.22 + k * 0.035, 0.5 + k * 0.035);
+      l.el.setAttribute('stroke-dashoffset', l.len * (1 - dr));
+      l.el.style.opacity = dr <= 0 ? 0 : l.t.cat === 'idol' ? 0.42 + 0.5 * eI - 0.26 * eN - 0.2 * eO : 0.42 - 0.26 * eI + 0.5 * eN - 0.2 * eO;
+    });
+    idolLb.forEach(e => { e.style.opacity = eI; }); indieLb.forEach(e => { e.style.opacity = eN; });
+    segs.forEach(g => g.el.setAttribute('stroke-width', 3 + 2 * eO));
+    const ns = at('only', 0.58, 0.72);
+    name.style.opacity = ns > 0 ? Math.min(1, ns * 4) : 0;
+    name.style.transform = `rotate(${3 - (1 - ns) * 9}deg) scale(${1 + (1 - ns) * 0.4})`; // 결론이 뜬 뒤에 이름표가 탁 붙는다
+    // 문장: 조용한 문장은 조용히, 숫자가 주인공인 세 화면은 자막처럼 자르고, 결론은 한 박자 늦게
+    caps.forEach((e, j) => {
+      const l = pb - j, cue = s.beats[j].cue;
+      if (cue === 'y2' || cue === 'y3' || cue === 'y4') { e.style.opacity = l >= 0 && l < 1 ? 1 : 0; e.style.transform = ''; }
+      else if (cue === 'only') { e.style.opacity = ramp(l, 0.3, 0.46); e.style.transform = ''; }
+      else { const q = ramp(l, 0.04, 0.22); e.style.opacity = q * (1 - ramp(l, 0.84, 0.98)); e.style.transform = `translateY(${(1 - q) * 10}px)`; }
+    });
+  };
+
+  if (mode === 'edit') {
+    update(s.beats.length * BL); caps.forEach(e => { e.style.opacity = ''; e.style.transform = ''; });
+    stage.append(card('그래프 (마지막 모습)', wrap), ...s.beats.map((b, j) => card(`문장 ${j + 1} / ${b.cue}`, caps[j])));
+    return [quiet, tear(31, 'ink'), root];
+  }
+  stage.append(wrap, h('div', {class: 'caps'}, ...caps));
+  const size = () => { root.style.height = `calc(${s.beats.length * BL + 1} * 100svh)`; };
+  size(); update(-1);
+  scenes.push({size, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(-r.top / (stage.offsetHeight || innerHeight)); }});
+  return [quiet, tear(31, 'ink'), root];
+}
+
+function pending(s) { return h('section', {class: 'sec paper pending'}, P(s.note, 'f-mono')); }
+
+// ---------- 그리기 ----------
+const KINDS = {poster: [poster, 'paper', 'paper'], intro: [intro, 'ink', 'ink'], search: [search, 'paper', 'ink'], pending: [pending, 'paper', 'paper']}; // [그리는 함수, 윗면, 아랫면]
+function render() {
+  scenes = []; picked = null;
+  const nodes = [];
+  let below = null;
+  doc.sections.forEach((s, i) => {
+    const K = KINDS[s.kind];
+    if (!K) return;
+    if (below && below !== K[1]) nodes.push(tear(i * 11 + 3, K[1])); // 면이 바뀌는 경계에만 찢긴 선
+    nodes.push(...[K[0](s)].flat());
+    below = K[2];
+  });
+  page.replaceChildren(...nodes);
+  const r = document.documentElement.style;
+  for (const k of ['ink', 'paper', 'pink']) if (cleanColor(doc.colors[k])) r.setProperty('--' + k, doc.colors[k]);
+  const iv = doc.sections.find(s => s.kind === 'intro'), cur = iv ? (introView || (iv.variant === 'B' ? 'B' : 'A')) : null;
+  document.querySelectorAll('#tools .sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
+  fitLines();
+  onScroll();
+}
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    scenes.forEach(s => s.run());
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('bar').style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  });
+}
+addEventListener('scroll', onScroll, {passive: true});
+addEventListener('resize', () => { scenes.forEach(s => s.size()); fitLines(); onScroll(); });
+document.fonts?.ready.then(() => { fitLines(); onScroll(); });
+
+// ---------- 에딧 패널 ----------
+function pick(e) {
+  if (picked === e) return;
+  page.querySelector('.pc.sel')?.classList.remove('sel');
+  picked = e; e.classList.add('sel');
+  renderPanel();
+}
+const sec = (title, open, ...kids) => { const d = h('details', {}, h('summary', {}, title), ...kids); d.open = open; return d; };
+const btn = (text, fn) => h('button', {type: 'button', onclick: fn}, text);
+function field(obj, key, label, type = 'number', step = 1, onch) {
+  const i = h('input', {type, step});
+  i.value = obj[key] ?? (type === 'color' ? '#888888' : '');
+  i.oninput = () => { if (i.value === '') delete obj[key]; else obj[key] = type === 'number' ? +i.value : i.value; onch(); };
+  return h('label', {class: 'row'}, label, i);
+}
+function renderPanel() {
+  const out = [], o = picked && owner.get(picked);
+  if (o) {
+    const live = () => { paint(picked, o); fitLines(); scenes.forEach(s => s.size()); save(); };
+    const fs = h('select', {}, h('option', {value: ''}, '이 자리의 기본'), ...Object.keys(FONTS).map(k => h('option', {value: k}, FONTS[k][0])));
+    fs.value = o.font || '';
+    fs.onchange = () => { if (fs.value) o.font = fs.value; else delete o.font; live(); };
+    const ws = h('select', {}, h('option', {value: ''}, '이 자리의 기본'), ...[300, 400, 500, 600, 700, 800, 900].map(w => h('option', {value: w}, String(w))));
+    ws.value = o.weight || '';
+    ws.onchange = () => { if (ws.value) o.weight = +ws.value; else delete o.weight; live(); };
+    const kids = [
+      h('div', {class: 'hint'}, '글은 화면에서 바로 고칩니다. 아래 값은 이 조각에만 적용되고, 비우면 그 자리의 기본 모양으로 돌아갑니다.'),
+      h('label', {class: 'row'}, '폰트', fs),
+      field(o, 'size', '크기 (px)', 'number', 1, live),
+      h('label', {class: 'row'}, '굵기', ws),
+      field(o, 'lh', '행간', 'number', 0.05, live),
+      field(o, 'ls', '자간 (em)', 'number', 0.01, live)
+    ];
+    if (picked.classList.contains('ln')) {
+      const cb = h('input', {type: 'checkbox'});
+      cb.checked = !!o.strip;
+      cb.onchange = () => { o.strip = cb.checked; changed(); renderPanel(); };
+      kids.push(h('label', {class: 'row'}, '진달래 띠 위에 올리기', cb));
+    }
+    out.push(sec('고른 글 조각', true, ...kids));
+  } else out.push(h('div', {class: 'hint'}, '글 조각을 누르면 그 자리에서 고칠 수 있고, 여기에서 폰트와 크기를 조각마다 따로 바꿉니다. 스크롤 연출은 보기 모드에서 확인합니다.'));
+
+  const iv = doc.sections.find(s => s.kind === 'intro');
+  if (iv) {
+    const vs = h('select', {}, h('option', {value: 'A'}, 'A안: 마지막 앨범으로 시작'), h('option', {value: 'B'}, 'B안: 마지막 공연으로 시작'));
+    vs.value = iv.variant === 'B' ? 'B' : 'A';
+    vs.onchange = () => { iv.variant = vs.value; changed(); renderPanel(); };
+    out.push(sec('도입부', !o, h('label', {class: 'row'}, '쓸 안', vs),
+      field(iv.A, 'pxPerMonth', 'A안: 한 달의 스크롤 (px)', 'number', 2, () => save()),
+      h('div', {class: 'hint'}, '길수록 날짜가 천천히 넘어가고 빈 구간이 길어집니다.')));
+  }
+  out.push(sec('색 (세 가지)', false,
+    field(doc.colors, 'ink', '먹', 'color', 1, () => { render(); save(); }),
+    field(doc.colors, 'paper', '종이', 'color', 1, () => { render(); save(); }),
+    field(doc.colors, 'pink', '진달래', 'color', 1, () => { render(); save(); })));
+
+  const imp = h('input', {type: 'file', accept: '.js,.json'});
+  imp.onchange = async () => {
+    const file = imp.files[0]; if (!file) return;
+    try {
+      const text = await file.text(), a = text.indexOf('{'), z = text.lastIndexOf('}');
+      if (a < 0 || z < a) throw new Error('저널 데이터 파일이 아닙니다.');
+      const d = normalize(JSON.parse(text.slice(a, z + 1)));
+      if (!confirm('지금 내용을 불러온 파일로 바꿉니다. 계속할까요?')) return;
+      doc = d; changed(); renderPanel();
+    } catch (e) { alert('불러오지 못했습니다: ' + e.message); }
+  };
+  out.push(sec('저장 파일', false,
+    h('div', {class: 'hint'}, '고친 내용은 이 브라우저에 자동 저장됩니다. 내보낸 journal.js로 폴더의 journal.js를 덮어쓰면 프로젝트에 남습니다.'),
+    h('div', {class: 'btns'}, btn('내보내기 (journal.js)', () => {
+      const a = h('a', {href: URL.createObjectURL(new Blob(['window.JOURNAL = ' + JSON.stringify(doc, null, 1) + ';\n'], {type: 'text/javascript'})), download: 'journal.js'});
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    })),
+    h('label', {class: 'row'}, '불러오기', imp),
+    h('div', {class: 'btns'}, btn('폴더의 journal.js 상태로 되돌리기', async () => {
+      if (!confirm('이 브라우저에 저장된 수정 내용을 지우고 journal.js 상태로 돌아갑니다. 계속할까요?')) return;
+      clearTimeout(timer); await dbSet(null); location.reload();
+    }))));
+  panel.replaceChildren(...out);
+}
+function changed() { render(); save(); }
+
+// ---------- 저장 ----------
+function normalize(d) {
+  if (!d || !Array.isArray(d.sections)) throw new Error('sections 목록이 없습니다.');
+  d.meta = d.meta || {};
+  d.colors = Object.assign({ink: '#1b1815', paper: '#e3dfd6', pink: '#d98aa6'}, d.colors);
+  d.sections = d.sections.filter(s => s && typeof s === 'object' && KINDS[s.kind]);
+  return d;
+}
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open('blackskirts-journal-v10', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function dbGet() { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get('doc'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function dbSet(v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, 'doc'); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); }
+let timer;
+const say = s => { $('status').textContent = s; };
+function save() {
+  clearTimeout(timer);
+  say('저장 중');
+  timer = setTimeout(() => dbSet(doc).then(() => say('저장됨 ' + new Date().toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'}))).catch(() => say('저장 실패. 내보내기로 백업하세요')), 300);
+}
+
+function setMode(m) {
+  mode = m;
+  document.body.classList.toggle('view', m === 'view');
+  document.body.classList.toggle('edit', m === 'edit');
+  $('modeBtn').textContent = m === 'edit' ? '보기로' : '에딧';
+  history.replaceState(null, '', m === 'edit' ? '#edit' : location.pathname + location.search);
+  if (m === 'view') say('');
+  render();
+  if (m === 'edit') renderPanel();
+}
+
+(async () => {
+  let saved = null;
+  if (EDITABLE) {
+    try { saved = await dbGet(); } catch (e) { say('자동 저장을 쓸 수 없는 브라우저입니다'); }
+    $('modeBtn').onclick = () => { introView = null; setMode(mode === 'edit' ? 'view' : 'edit'); };
+    document.querySelectorAll('#tools .sw button').forEach(b => b.onclick = () => {
+      introView = b.dataset.v; render();
+      page.querySelector('.scene')?.scrollIntoView(); // 안을 바꾸면 도입부 처음부터 다시 본다
+    });
+  } else $('tools').remove();
+  const seed = structuredClone(window.JOURNAL);
+  // 구간 목록과 순서는 journal.js를 따르고, 같은 구간을 브라우저에서 고친 적이 있으면 그 내용을 쓴다 (구간이 늘어나도 고친 글이 남게)
+  if (saved && Array.isArray(saved.sections)) {
+    seed.sections = seed.sections.map(s => saved.sections.find(x => x && x.id === s.id && x.kind === s.kind) || s);
+    if (saved.colors) seed.colors = saved.colors;
+  }
+  doc = normalize(seed);
+  console.assert(new Set(doc.sections.map(s => s.id)).size === doc.sections.length, '구간 id가 겹칩니다');
+  setMode(EDITABLE && location.hash === '#edit' ? 'edit' : 'view');
+})();
+</script>
+</body>
+</html>
