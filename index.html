@@ -6,7 +6,7 @@
 <title>검정치마 저널</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 색은 세 가지뿐: 먹, 종이, 진달래. 값은 journal.js의 colors에서 온다. */
@@ -25,7 +25,7 @@ button,select,input{font:inherit}
 .ink{background:var(--ink);color:var(--paper)}
 .paper{background:var(--paper);color:var(--ink)}
 /* 복사기 질감은 종이 면에만. 점을 뿌린 노이즈가 아니라, 종이 표면의 요철에 비스듬히 빛이 닿은 결이다. */
-.paper::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='8' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='1.6' diffuseConstant='1.13'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.paper::after,.pink::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='8' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='1.6' diffuseConstant='1.13'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
 /* 찢긴 선: 아래 면의 색 조각을 위 면 끝에 겹치고 윗변을 불규칙하게 자른다. 모양은 경계마다 다르다. */
 .tear{position:relative;z-index:3;height:32px;margin:-30px 0 -2px;pointer-events:none} /* 아래 면과 2px 겹쳐서 이음매에 실선이 비치지 않게 */
 
@@ -41,8 +41,9 @@ button,select,input{font:inherit}
 .poster .ln{display:block;width:max-content;white-space:nowrap}
 /* 띠: 가위로 자른 종이라 네 변이 조금씩 비뚤다 */
 .poster .strip{background:var(--pink);padding:.04em .16em .1em;margin:-.1em 0 0 -.08em;transform:rotate(-2.4deg);transform-origin:0 100%;clip-path:polygon(0 5%,99.2% 0,100% 93%,1.4% 100%)}
-body.view .poster .strip{animation:stick .24s .7s cubic-bezier(.2,1.5,.4,1) both}
+body.view .poster.first .strip{animation:stick .24s .7s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes stick{0%{opacity:0;transform:rotate(-8deg) scale(1.28)}55%{opacity:1}100%{opacity:1;transform:rotate(-2.4deg) scale(1)}}
+.poster .psrc{margin-top:30px;font-size:13px;letter-spacing:.06em}
 .poster .down{position:absolute;left:0;right:0;bottom:50px;text-align:center;font-size:15px}
 
 /* ---------- 스크롤 장면: 무대가 화면에 붙어 있고 스크롤 위치가 진행을 정한다 ---------- */
@@ -86,6 +87,326 @@ body.view .poster .strip{animation:stick .24s .7s cubic-bezier(.2,1.5,.4,1) both
 .hero b{font-family:Anton,sans-serif;font-weight:400;font-size:31cqw;line-height:.9}
 .hero span{font-family:"IBM Plex Mono","Pretendard Variable",monospace;font-weight:500;font-size:max(13px,3.3cqw);letter-spacing:.04em;color:var(--paper);padding-bottom:1.2cqw}
 .name{position:absolute;background:var(--pink);color:var(--ink);font-weight:800;font-size:max(15px,3.8cqw);line-height:1;padding:.45em .65em .5em;white-space:nowrap;clip-path:polygon(1.5% 0,100% 6%,98.5% 100%,0 92%);transform-origin:100% 100%;will-change:transform,opacity}
+
+/* ---------- 흐르는 구간 ---------- */
+.pink{background:var(--pink);color:var(--ink)}
+.flow{display:flex;flex-direction:column;align-items:center;gap:clamp(52px,9vh,104px);padding:clamp(120px,17vh,210px) 30px clamp(140px,20vh,240px)}
+.flow.lead{padding-bottom:clamp(60px,9vh,110px)}
+.flow .f-head{font-size:clamp(44px,6vw,96px);text-align:center}
+.flow .f-body,.flow .f-say{margin:0}
+.f-say.em{font-weight:700}
+.info{letter-spacing:.14em;opacity:.75;text-align:center}
+/* 제목이 띠 위에 올라가는 경우 (팬들이 붙인 말) */
+.hstrip{background:var(--pink);color:var(--ink);padding:.06em .28em .12em;will-change:transform,opacity}
+/* 큰 숫자: 숫자는 화면 폭을 채우고, 단위와 설명은 그 4분의 1보다 작다 */
+.big{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bigc{letter-spacing:.1em;font-size:13px}
+.bigrow{display:flex;align-items:flex-end;will-change:transform,opacity}
+.bign{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(190px,30vw,420px);line-height:.86;letter-spacing:.01em}
+.bigu{font-weight:700;font-size:clamp(28px,3.6vw,52px);padding:0 0 .5em .25em}
+.big.pk .bign{color:var(--pink)}
+.paper .big.pk .bign{color:var(--ink)}
+/* 팬들의 말: 진달래 띠. 띠마다 기울기와 잘린 모양이 다르고 서로 조금 겹친다 */
+.strips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;max-width:min(100%,900px)}
+.lab{display:inline-block;background:var(--pink);color:var(--ink);font-weight:800;line-height:1;white-space:nowrap;will-change:transform,opacity}
+.strips .lab{font-size:clamp(30px,5vw,68px);padding:.24em .42em .28em;margin:-.06em -.1em}
+/* 굵은 막대 */
+.bars{width:min(100%,760px);display:flex;flex-direction:column;gap:18px}
+.bart{font-weight:800;font-size:15px;margin-bottom:6px}
+.bn{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.bt{display:flex;align-items:center;gap:12px}
+.bt i{flex:none;display:block;height:clamp(30px,4.2vw,46px);width:calc((100% - 6.2em) * var(--f,1));background:currentColor;opacity:.42;transform-origin:0 50%}
+.bt b{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,4.2vw,46px);line-height:1}
+.bar.me .bt i{background:var(--pink);opacity:1}
+.paper .bar.me .bt i{box-shadow:inset 0 0 0 2px var(--ink)}
+/* 전단이 한 장씩 붙는 벽 */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 10px;width:min(100%,1040px)}
+.fly{background:var(--paper);color:var(--ink);padding:16px 14px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:118px;will-change:transform,opacity}
+.flt{font-weight:700;font-size:15px;line-height:1.38;letter-spacing:-.01em}
+.fly .f-mono{font-size:11px;opacity:.7}
+/* 팬이 한 말 */
+.quote{margin:0;width:min(100%,640px);background:var(--pink);color:#1a1613;padding:clamp(28px,4vw,44px) clamp(22px,3.4vw,40px) clamp(24px,3.4vw,36px);will-change:transform,opacity}
+.qt{margin:0;font-weight:700;font-size:clamp(19px,1.75vw,25px);line-height:1.62;letter-spacing:-.01em;text-align:center;word-break:keep-all;white-space:pre-line;outline:none}
+.qby{margin-top:16px;font-size:11px;letter-spacing:.04em;text-align:center;opacity:.72}
+/* 아직 채워지지 않은 자리 */
+.slot{border:1.5px dashed currentColor;padding:20px 22px;max-width:32em;text-align:center;font-size:13px;line-height:1.7;opacity:.75}
+.qslot{width:min(100%,600px);background:var(--pink);color:var(--ink);padding:34px 26px 38px;text-align:center;font-size:13px;line-height:1.7}
+
+/* ---------- 석 달의 달력 ---------- */
+.calwrap{flex:none;width:min(100%,600px);height:64svh;margin-top:6svh;padding:0 12px;display:flex;flex-direction:column}
+.cal{flex:1;min-height:0;display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:0 8px}
+.col,.gutc{display:flex;flex-direction:column;min-width:0}
+.colh{font-weight:800;font-size:14px;line-height:1.3;padding-bottom:7px;border-bottom:1.5px solid currentColor;margin-bottom:6px;white-space:nowrap}
+.gutc .colh{border-color:transparent}
+.col.me .colh span{background:var(--pink);padding:1px 6px 2px}
+.colb,.gut{position:relative;flex:1}
+.gut span{position:absolute;left:0;font-size:10px;opacity:.6;transform:translateY(-2px)}
+.cs{position:absolute;left:0;max-width:100%;background:var(--ink);color:var(--paper);font-weight:600;font-size:clamp(11px,.95vw,13px);line-height:1.3;padding:3px 6px 4px;transform-origin:20% 50%;will-change:transform,opacity}
+.cs .f-mono{font-size:.92em;letter-spacing:0;opacity:.8}
+.col.me .cs{background:var(--pink);color:var(--ink)}
+.fol{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:0 8px;padding-top:12px}
+.folc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fb{position:relative;height:12px;transform-origin:0 50%}
+.fb i,.fb u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.fb u{opacity:.3}
+.folc.me .fb i,.folc.me .fb u{background:var(--pink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.folc .f-mono{font-size:10px;opacity:.75}
+.folnote{font-size:10px;opacity:.6;padding:8px 0 0 42px}
+
+/* 길게 키운 달력 (디자인 B): 화면에 다 들어오지 않고 스크롤로 내려가며 본다 */
+.calsec{display:flex;flex-direction:column;align-items:center;gap:clamp(56px,9vh,100px);padding:0 14px clamp(130px,19vh,230px)}
+.calsec .f-body{margin:0}
+/* 달력과 글이 함께: 폰에서는 글이 화면 아래에 붙고 달력이 그 뒤로 지나간다. 넓은 화면에서는 달력 옆에 붙는다. */
+.calrow{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.calside{position:sticky;bottom:0;z-index:4;width:calc(100% + 28px);margin:0 -14px;background:var(--ink);padding:18px 26px 26px}
+.calcap{display:grid}
+.calcap>*{grid-area:1/1;font-size:15px;line-height:1.65}
+@media (min-width:900px){
+  .calrow{flex-direction:row;align-items:flex-start;justify-content:center;gap:5vw}
+  .calside{top:0;bottom:auto;height:100svh;flex:0 1 26em;width:auto;margin:0;padding:0;background:none;display:flex;align-items:center}
+  .calcap>*{font-size:clamp(17px,1.3vw,20px);line-height:1.75}
+}
+.calwrap.tall{height:auto!important;width:min(100%,760px);margin:0;padding:0 14px 18px;transform:none;overflow:clip}
+.tall .cal{flex:none}
+.tall .colb{flex:none}
+.tall .colh{position:sticky;top:0;z-index:2;background:var(--paper);padding-top:16px;font-size:clamp(15px,1.3vw,19px)}
+.tall .gutc .colh{border-color:transparent}
+.tall .gut span{font-size:12px;opacity:.75}
+.tall .cs{font-size:clamp(12.5px,1.15vw,16px);padding:5px 7px 6px;margin-left:0!important} /* 좁은 칸에서 날짜와 이름이 한 줄에 들어가게 */
+.tall .fol{padding-top:22px}
+
+/* 달력 끝의 비교: 왼쪽은 한 일, 오른쪽은 늘어난 팔로워 */
+.cmp{width:min(100%,820px);display:flex;flex-direction:column;gap:clamp(30px,4.6vh,48px);padding:0 12px}
+.cmp-h,.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px 20px;align-items:center}
+.cmp-h{font-size:11px;letter-spacing:.06em;opacity:.7}
+.cmp-name{grid-column:1/-1;font-weight:800;font-size:clamp(20px,2.4vw,30px)}
+.cmp-row.me .cmp-name span{background:var(--pink);color:#1a1613;padding:2px 10px 4px}
+.cmp-l{display:flex;align-items:center;gap:12px}
+.cmp-dots{display:grid;grid-template-columns:repeat(4,clamp(14px,1.7vw,20px));gap:4px}
+.cmp-dots i{display:block;aspect-ratio:1;background:var(--paper)}
+.cmp-row.me .cmp-dots i{background:var(--pink)}
+.cmp-n,.cmp-v{font-family:Anton,sans-serif;line-height:1}
+.cmp-n{font-size:clamp(36px,4.8vw,58px)}
+.cmp-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cmp-bar{position:relative;height:clamp(30px,4.2vw,46px);transform-origin:0 50%}
+.cmp-bar u,.cmp-bar b{position:absolute;left:0;top:0;bottom:0;background:var(--paper)}
+.cmp-bar u{width:calc(var(--hi) * 100%);opacity:.32}
+.cmp-bar b{width:calc(var(--lo) * 100%)}
+.cmp-row.me .cmp-bar u,.cmp-row.me .cmp-bar b{background:var(--pink)}
+.cmp-v{font-size:clamp(22px,3vw,36px)}
+.cmp .folnote{padding:0;font-size:11px;line-height:1.6;opacity:.6}
+
+/* ---------- 일해라 ---------- */
+.chl{position:absolute;padding:.2em .42em .24em}
+.chl.main{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:-.02em;margin:0}
+.chsay{position:absolute;left:0;right:0;bottom:11svh;padding:0 30px}
+body.edit .chl{position:static;font-size:clamp(40px,7vw,90px)}
+
+@media (min-width:900px){
+  .calwrap{width:min(54vw,760px);height:82svh;margin-top:0}
+  .colh{font-size:17px}
+}
+
+/* ========== 디자인 B와 C: 따뜻한 먹색 바탕, 바랜 종이색, 분홍 하나. 밝은 화면은 없다. ========== */
+body.d-B,body.d-C{--ink:#1a1613;--paper:#d8cfbd;--pink:#d98aa6}
+/* 사진의 색: 바랜 컬러 필름. 채도를 조금 낮추고 따뜻하게. 흑백으로 바꾸지 않는다. */
+.print img,img.shot{filter:saturate(.78) sepia(.2) contrast(.94) brightness(1.0)}
+
+/* ---------- 디자인 B: 오래된 사진첩 ---------- */
+.ph{margin:0;will-change:transform,opacity}
+.print{background:#e9e2d2;padding:clamp(8px,1vw,14px);box-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 28px -18px rgba(0,0,0,.85)} /* 그림자는 사진이 속지 위에 얹힌 물건이라는 것만 알릴 만큼 */
+.print img{display:block;width:100%;height:auto}
+.memo{margin-top:12px;font-size:11px;letter-spacing:.05em;opacity:.62;text-align:left;padding-left:2px}
+.b-title{min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(30px,5.5vh,60px);padding:11svh max(22px,6vw) 13svh}
+.b-title .ph{width:min(100%,900px);transform:rotate(-1.2deg);animation:lay 1.5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes lay{from{opacity:0;transform:translateY(46px) rotate(2.2deg)}to{opacity:1;transform:rotate(-1.2deg)}}
+.b-title .ln{display:block;width:max-content;white-space:nowrap}
+.b-title .ln.pk{color:var(--pink)}
+.band{position:relative;z-index:3;height:26px;margin:0}
+.d-B .p-teen{width:min(66vw,340px)}
+.d-B .p-live{width:min(86vw,560px)}
+.d-B .lay .ph{margin-bottom:6px}
+/* 그래프는 속지에 끼워 둔 바랜 기록 카드 */
+.reccard{max-width:calc(100% - 28px)!important;transform:rotate(-.6deg);box-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 28px -18px rgba(0,0,0,.85)}
+.reccard .xl,.reccard .bl,.reccard .avg{fill:var(--ink)}
+.reccard .avg{stroke:var(--paper)}
+.reccard .base,.reccard .oth{stroke:var(--ink)}
+.reccard .hero,.reccard .hero span{color:var(--ink)}
+.reccard .me{stroke:#c9648a} /* 종이 위에서는 분홍 선이 묻히지 않게 조금 진하게 */
+.reccard .dot{fill:#c9648a}
+.pnote{padding:90px 30px 120px;text-align:center;opacity:.6}
+@media (min-width:900px){
+  .b-title{flex-direction:row;align-items:center;gap:6vw}
+  .b-title .ph{flex:none;width:54vw}
+  .b-title .btl{flex:1;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.b-title .ph{animation:none}}
+
+/* ---------- 디자인 B 다듬기 ---------- */
+/* 속지: 민무늬 검정이 아니라 사진첩의 검은 종이. 아주 약한 결이 있다. */
+.d-B .ink::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='3' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='1.1' diffuseConstant='1'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+/* 인화지: 테두리는 조금 누렇게 바랜 흰색, 사진은 테두리 안쪽에 가는 선으로 구분되고, 검은 곳이 조금 떠서 바래 보인다 */
+.ph{transform:rotate(var(--r,0deg))}
+.print{background:#ebe4d2;padding:clamp(9px,1.05vw,15px);box-shadow:0 1px 1px rgba(0,0,0,.5),0 3px 6px rgba(0,0,0,.35),0 22px 34px -20px rgba(0,0,0,.9)}
+.pimg{position:relative;overflow:hidden;outline:1px solid rgba(40,30,20,.22);outline-offset:-1px}
+.pimg::after{content:"";position:absolute;inset:0;pointer-events:none;background:#7a5632;mix-blend-mode:screen;opacity:var(--pf,.2)}
+.print img{filter:saturate(var(--ps,.76)) sepia(.2) contrast(var(--pc,.92)) brightness(1.02)}
+.b-title .ph{animation-name:layB}
+@keyframes layB{from{opacity:0;transform:translateY(46px) rotate(calc(var(--r) + 3.4deg))}to{opacity:1;transform:rotate(var(--r))}}
+/* 흐르는 구간 안의 사진: 글 폭보다 넓게 */
+.d-B .flow{gap:clamp(60px,10vh,120px)}
+.d-B .flow .f-head{font-size:clamp(40px,5.2vw,84px)}
+.flow .ph{width:min(100%,560px)}
+.flow .p-crowd{width:min(78%,400px)}
+.flow .p-polaroid{width:min(62%,300px)}
+.flow .p-teambaby,.flow .p-goods{width:min(84%,440px)}
+.pstack{display:flex;justify-content:center;align-items:center;width:min(100%,860px);padding:20px 0}
+.pstack .ph{width:40%;margin:0 -5%}
+.pstack .ph:nth-child(2){z-index:1}
+.pstack .memo{display:none}
+/* 질문: 사진 없는 속지에 글자만 */
+.b-q{justify-content:center}
+/* 마지막 화면: 분홍 커튼 사진 위의 인사 */
+.b-end{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:10svh 22px 12svh}
+.b-end .ph{width:min(100%,680px)}
+.b-end .btl{position:absolute;left:8%;right:8%;bottom:9%;color:#1a1613;z-index:1}
+.b-end .ln{display:block;width:max-content;white-space:nowrap}
+.b-end .psrc{margin-top:16px;font-size:max(11px,1.6cqw)}
+.calwrap.reccard{padding:16px 14px 14px}
+/* 캠코더로 찍은 영상을 트는 화면: 4:3, 구석에 재생 표시와 날짜 */
+.cam{margin:0;width:min(100%,640px);will-change:transform,opacity}
+.cam-body{position:relative;aspect-ratio:4/3;background:#000;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px rgba(216,207,189,.16),0 22px 34px -20px rgba(0,0,0,.9)}
+.cam-screen,.cam-screen video,.cam-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam-screen video{object-fit:cover;filter:saturate(.8) sepia(.16) contrast(.94)}
+.cam-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:9%;font-size:12px;line-height:1.7;color:rgba(216,207,189,.6)}
+.cam-osd{position:absolute;z-index:2;font-size:clamp(11px,1.5vw,15px);letter-spacing:.08em;color:#efe9da;pointer-events:none}
+.cam-osd.tl{left:4%;top:5%}
+.cam-osd.bl{left:4%;bottom:5%;opacity:.7}
+.cam-osd.br{right:4%;bottom:5%;font-variant-numeric:tabular-nums}
+
+/* 긴 문단은 왼쪽 맞춤, 줄 사이는 넉넉하게 (참고 작업들의 본문: 한 줄 28~30자, 줄 높이 1.9~2.0) */
+.d-B .flow .f-body{text-align:left;line-height:1.9;max-width:26em;width:100%}
+/* ---------- 디자인 B의 첫 화면: 글자 속의 사진, 그 안으로 들어간다 ---------- */
+.tb{height:300svh}
+.tb .stage{isolation:isolate;background:var(--ink)}
+.tb-wash,.tb-knock,.tb-lift,.tb-dim,.tb-fade{position:absolute;inset:0}
+.tb-wash{background:#cbbda4}
+/* 사진은 화면에 붙박여 있고 구간 모양으로만 잘려 보인다. 첫 화면과 도입부의 이음매가 보이지 않는다 */
+.tb,.tbclip{clip-path:inset(0)}
+.tb-bg{position:absolute;inset:0;isolation:isolate}
+.tb-bg .tb-dim{opacity:.64}
+.tb-photo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.76;filter:blur(18px) saturate(1.25) brightness(1.3) sepia(.08);will-change:transform}
+.tb-knock{background:#000;mix-blend-mode:multiply;overflow:hidden}
+.tb-lift{background:var(--ink);mix-blend-mode:lighten;pointer-events:none}
+.tb-dim{background:var(--ink);opacity:.56}
+.tb-type{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 max(16px,4vw) 16svh;color:#fff;will-change:transform}
+.tb-v1 .tb-type{color:var(--paper)}
+.tb-type .tln{display:block;width:max-content;white-space:nowrap;line-height:.98;letter-spacing:-.01em;outline:none}
+/* 초점이 맞는다: 번져 있던 글자가 또렷해진다. 끝난 뒤에도 빛이 조금 번져 있다(인화지의 헐레이션) */
+.tb-focus{animation:tbf 2.1s cubic-bezier(.2,.6,.2,1) both}
+.tb-v1 .tb-focus,.tb-v3 .tb-focus{text-shadow:0 0 .04em rgba(255,255,255,.75),0 0 .28em rgba(255,255,255,.3)}
+@keyframes tbf{from{filter:blur(26px);opacity:.35}60%{opacity:1}to{filter:blur(0);opacity:1}}
+/* 마지막 줄은 분홍 셀로판을 통해 본 사진 */
+.tb-v3 .tb-type .pk{color:#ff9fc2}
+.tb-v1 .tb-type .pk{color:var(--pink)}
+.tb-meta{position:absolute;left:max(16px,4vw);right:max(16px,4vw);bottom:13svh;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:11px;line-height:1.75;letter-spacing:.01em;color:var(--paper);opacity:.82}
+.tb-meta ol{margin:0;padding:0;list-style:none;counter-reset:n;columns:2;column-gap:22px}
+.tb-meta li{counter-increment:n;white-space:nowrap;break-inside:avoid}
+.tb-meta li::before{content:counter(n,decimal-leading-zero) "  ";opacity:.6}
+.tb-by{white-space:nowrap;text-align:right}
+.tb-memo{position:absolute;left:max(22px,6vw);bottom:14svh;font-size:11px;letter-spacing:.05em;color:#efe9da;opacity:0;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.tb-down{position:absolute;left:50%;bottom:2.4svh;transform:translateX(-50%);font-size:12px;color:var(--paper);opacity:.7}
+.tb-fade{background:var(--ink);opacity:0;pointer-events:none}
+@media (max-width:560px){.tb-meta{flex-direction:column;align-items:flex-start;gap:8px}.tb-by{text-align:left}}
+/* 글 한 건이 점 하나 */
+.dots,.flip{align-self:stretch;margin:0 -30px;position:relative}
+.dots{height:270svh}
+.dots-st,.flip-st{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px}
+.dots-st{gap:14px}
+.dots canvas{display:block;width:min(100%,760px);height:46svh}
+.dots-cnt{height:1.5em;font-size:13px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.dots .bign{font-size:clamp(92px,13vw,170px)}
+.dots.pk .bign{color:var(--pink)}
+.dots .bigu{font-size:clamp(22px,2.6vw,36px)}
+/* 두 비율을 잇는 선 */
+.flip{height:280svh}
+.flip-st{gap:18px}
+.flip-hd{display:flex;justify-content:space-between;gap:16px;width:min(100%,640px);font-size:12px;line-height:1.5;letter-spacing:.02em;color:var(--paper)}
+.flip-hd div{flex:1;opacity:0}
+.flip-hd div:last-child{text-align:right;color:var(--pink)}
+.flip svg{display:block;width:min(100%,640px);height:min(56svh,480px);overflow:visible}
+.flip .fx{stroke:var(--paper);stroke-opacity:.16;stroke-width:1}
+.flip .fl{stroke:var(--paper);stroke-opacity:.5;stroke-width:1.5;stroke-linecap:round}
+.flip .fl.me{stroke:var(--pink);stroke-opacity:1;stroke-width:3.5}
+.flip .fd{fill:var(--paper)}
+.flip .fd.me{fill:var(--pink)}
+.flip .ft{fill:var(--paper);font:500 13px "Pretendard Variable",Pretendard,sans-serif;font-variant-numeric:tabular-nums;opacity:0}
+.flip .ft.big{font-weight:700;font-size:15px}
+.flip .ft.me{fill:var(--pink)}
+.flip .ft.big.me{font-family:Anton,sans-serif;font-weight:400;font-size:34px}
+.moodsec{padding-top:clamp(90px,14vh,170px);padding-bottom:0}
+.flow .p-blueStage,.flow .p-purpleStage{width:min(100%,620px)}
+.flow .p-curtain{width:min(72%,360px)}
+/* 화면을 채우는 한 단어 */
+.wordbeat{min-height:96svh}
+.word{margin:0;font-size:min(46vw,44svh)!important;line-height:.9;letter-spacing:-.03em;color:var(--pink);white-space:nowrap;will-change:transform,opacity,filter}
+/* 선 위의 앨범 커버 */
+.ht-cv{position:absolute;left:-21px;bottom:13px;width:42px;height:42px;object-fit:cover;border:3px solid #ebe4d2;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:rotate(var(--r,0deg));filter:saturate(.8) sepia(.15)}
+.ht-pt.has i{width:6px;height:6px;left:-3px;top:-3px}
+.d-B .ht-seg em{bottom:auto;top:36px}
+/* 달력 안의 연필 글씨 */
+.hand{position:absolute;left:5%;width:92%;margin:0;z-index:1;font-family:"Nanum Pen Script","Pretendard Variable",cursive;font-size:21px;line-height:1.22;letter-spacing:0;color:#45403a;text-align:left;transform:rotate(-1.6deg);word-break:keep-all;outline:none}
+.col.me .hand{color:#8a3d5c}
+/* 마지막 화면 */
+.fin{height:270svh}
+.fin .stage{background:#0c0a09}
+.fin-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:44% 30%;opacity:0;filter:saturate(1.08) contrast(1.06);will-change:transform,opacity}
+.fin-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,8,.86),rgba(10,8,8,.12) 58%,rgba(10,8,8,.4))}
+.fin .btl{position:absolute;left:max(22px,6vw);right:max(22px,6vw);bottom:17svh;color:#f4eddd}
+.fin .ln{display:block;width:max-content;white-space:nowrap;line-height:1.14;will-change:opacity,filter}
+.fin .psrc{margin-top:20px;font-size:12px;letter-spacing:.04em;opacity:.8}
+/* 핵심 문장 한 장 */
+.beat{align-self:stretch;min-height:72svh;display:flex;align-items:center;justify-content:center}
+.d-B .beat .f-say{font-size:clamp(22px,2.3vw,34px);line-height:1.62;max-width:15em;will-change:opacity,filter}
+/* 세로로 세운 이름, 분홍 원, 실루엣. 크기는 모두 글자 한 자의 크기(--f)에서 나온다 */
+.tv .stage{background:#12100f;--f:min(22.5svh,50vw);--cx:42%}
+.tv-col{position:absolute;left:var(--cx);top:50%;transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:upright;font-size:var(--f)!important;line-height:1;letter-spacing:-.04em;color:#e6dfcd;white-space:nowrap;outline:none}
+.tv-dot{position:absolute;left:calc(var(--cx) + var(--f)*.59);top:calc(50% - var(--f)*.92);width:calc(var(--f)*.9);height:calc(var(--f)*.9);margin:calc(var(--f)*-.45) 0 0 calc(var(--f)*-.45);border-radius:50%;background:var(--pink);will-change:transform}
+.tv-sil{position:absolute;left:calc(var(--cx) - var(--f)*.42);top:calc(50% - var(--f)*1.31);height:calc(var(--f)*2.6);width:auto;transform-origin:43% 15%;will-change:transform,opacity}
+/* 부제: 이름 옆에 세로로 선 두 줄. 둘째 줄의 첫 두 글자("교주")만 분홍 */
+.tv-sub{position:absolute;left:calc(var(--cx) + var(--f)*.62);top:calc(50% + var(--f)*.12);display:flex;flex-direction:row;gap:calc(var(--f)*.04);z-index:1}
+.tv-ln{outline:none;white-space:nowrap;writing-mode:vertical-rl;text-orientation:upright;font-size:calc(var(--f)*.25)!important;line-height:1.05;letter-spacing:-.02em;color:#e6dfcd}
+.tv-ln:last-child{background:linear-gradient(to bottom,var(--pink) 0 1.96em,#e6dfcd 1.96em);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tv .tb-bg{opacity:0}
+/* 넓은 화면: 제목은 왼쪽, 목록은 오른쪽 기둥 */
+.tb-type.wide .tb-focus{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.28em}
+.tb-type.wide .tln:first-child,.tb-type.wide .tln:last-child{grid-column:1/-1}
+@media (min-aspect-ratio:115/100){.tb-type{padding-bottom:18svh}.tb-meta{bottom:9svh}.tb-meta ol{columns:3;flex:1;min-width:0}.tb-by{flex:none}}
+@media (prefers-reduced-motion:reduce){.tb-focus{animation:none}}
+/* ---------- 디자인 C: 영화 ---------- */
+.reel{background:#0f0d0b;color:var(--paper)}
+.rstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,32px)}
+/* 프레임 비율은 1.66:1 하나로 끝까지 간다 */
+.frame{position:relative;flex:none;width:min(94vw,1180px,calc(66svh * 1.66));aspect-ratio:1.66;background:#000;overflow:hidden;container-type:inline-size}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+/* 입자는 아주 약하게 */
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.045;mix-blend-mode:screen;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shot.tcard{z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7%}
+/* 영화 제목은 인물을 가리지 않게 왼쪽에 둔다 */
+.shot.scrim{justify-content:flex-start;text-align:left}
+.shot.scrim{background:rgba(15,13,11,.46)} /* 제목이 사진 위에서 읽히게 사진 전체를 고르게 누른다 */
+.ctitle{margin:0;font-size:8.2cqw;line-height:1.16;white-space:pre-line;word-break:keep-all}
+.cdays{font-family:Anton,sans-serif;font-size:30cqw;line-height:1}
+.cdays small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:600;font-size:6cqw;margin-left:.2em}
+.frame .ht{max-width:none;width:100%;height:92px;margin:0}
+.corner{position:absolute;right:3.2%;top:5%;z-index:5;font-size:max(9px,1.5cqw);letter-spacing:.08em;opacity:.8;font-variant-numeric:tabular-nums}
+.cchart .chartwrap{position:absolute;inset:0;width:auto;height:auto;max-width:none;aspect-ratio:auto;margin:0}
+.cchart .hero{left:6%;top:46%}
+.cchart .hero b{font-size:16cqw}
+.cchart .hero span{font-size:max(10px,2.6cqw)}
+.cchart .name{font-size:max(11px,2.8cqw)}
+/* 자막: 프레임 아래 같은 자리에 한두 줄. 높이가 고정이라 줄 수가 달라도 프레임이 움직이지 않는다. */
+.sub{flex:none;margin:0;height:3.4em;width:min(92vw,32em);font-weight:500;font-size:clamp(16px,1.5vw,21px);line-height:1.6;text-align:center;word-break:keep-all;text-wrap:balance}
 
 /* 넓은 화면: 그래프를 크게 왼쪽에, 문장을 오른쪽에 나란히 둔다 */
 @media (min-width:900px){
@@ -140,7 +461,8 @@ body.edit #panel{display:block}
 <aside id="panel" aria-label="편집 도구"></aside>
 <div id="tools">
   <button id="modeBtn" type="button">에딧</button>
-  <span class="sw" role="group" aria-label="도입부 안 바꿔 보기"><button type="button" data-v="A">도입부 A</button><button type="button" data-v="B">도입부 B</button></span>
+  <span class="sw" data-k="design" role="group" aria-label="디자인 바꿔 보기"><button type="button" data-v="A">디자인 A</button><button type="button" data-v="B">디자인 B</button><button type="button" data-v="C">디자인 C</button></span>
+  <span class="sw" data-k="intro" role="group" aria-label="도입부 안 바꿔 보기"><button type="button" data-v="A">도입부 A</button><button type="button" data-v="B">도입부 B</button></span>
   <span id="status" role="status"></span>
 </div>
 
@@ -213,14 +535,19 @@ const note = t => h('div', {class: 'note'}, t);
 
 // ---------- 타이틀 ----------
 function poster(s) {
-  const el = h('section', {class: 'sec paper poster'});
-  for (const ln of s.lines) el.append(P(ln, 'f-head ln' + (ln.strip ? ' strip' : ''), 'div'));
-  if (mode === 'view') el.append(h('div', {class: 'f-mono down', 'aria-hidden': 'true'}, '↓'));
+  const first = doc.sections[0] === s, el = h('section', {class: `sec ${s.face || 'paper'} poster` + (first ? ' first' : '')});
+  for (const ln of s.lines) {
+    const e = P(ln, 'f-head ln' + (ln.strip ? ' strip' : ''), 'div');
+    if (ln.strip && !first) watch(e, v => stampStyle(e, ramp(v, 0.2, 0.31), -2.4)); // 첫 화면이 아니면 스크롤로 들어올 때 붙는다
+    el.append(e);
+  }
+  if (s.src) el.append(P(s.src, 'f-mono psrc', 'div'));
+  if (mode === 'view' && first) el.append(h('div', {class: 'f-mono down', 'aria-hidden': 'true'}, '↓'));
   return el;
 }
 // 포스터 줄이 화면 폭을 넘으면 그 줄만 줄인다 (390px에서 글자가 잘리지 않게)
 function fitLines() {
-  page.querySelectorAll('.poster .ln').forEach(e => {
+  page.querySelectorAll('.ln').forEach(e => {
     const cs = getComputedStyle(e.parentElement), avail = e.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const o = owner.get(e), size = (num(o.size) || 48) * Math.min(2.5, Math.max(1, page.clientWidth / 390 * 0.62));
     e.style.fontSize = size + 'px';
@@ -233,6 +560,15 @@ function intro(s) {
   const v = (mode === 'view' && introView) || (s.variant === 'B' ? 'B' : 'A'), c = s[v], now = new Date();
   const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage'});
   root.append(stage);
+  // 사진첩: 첫 화면에서 들어온 초점 없는 무대 빛이 도입부 내내 배경으로 남는다
+  const tim = doc.images?.title;
+  if (D() === 'B' && tim && okSrc(tim.src)) {
+    const bg = h('img', {class: 'tb-photo', src: tim.src, alt: ''});
+    if (/^[\d.]+% [\d.]+%$/.test(tim.pos || '')) bg.style.objectPosition = tim.pos;
+    bg.style.transform = 'scale(1.2)';
+    root.classList.add('tbclip');
+    stage.append(h('div', {class: 'tb-bg', 'aria-hidden': 'true'}, h('div', {class: 'tb-wash'}), bg, h('div', {class: 'tb-lift'}), h('div', {class: 'tb-dim'})));
+  }
   const lay = (...kids) => h('div', {class: 'lay'}, ...kids);
   const p2 = n => String(n).padStart(2, '0');
   let total, update;
@@ -247,7 +583,8 @@ function intro(s) {
     const nowT = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
     const al = (c.albums || []).map(d => ({d, t: tnum(d)})).filter(a => Number.isFinite(a.t)).sort((a, b) => a.t - b.t), pts = [...al, {t: nowT, now: true}];
     const segs = pts.slice(1).map((a, i) => h('div', {class: 'ht-seg' + (a.now ? ' open' : '') + (i === num(c.hotGap) ? ' hot' : '')}, h('em', {class: 'f-mono'}, spanText(pts[i].t, a.t))));
-    const dots = pts.map(a => h('div', {class: 'ht-pt' + (a.now ? ' now' : '')}, h('i'), h('span', {class: 'f-mono'}, a.now ? '오늘' : "'" + String(a.d).slice(2, 4))));
+    const cover = a => { const k = D() === 'B' && !a.now && c.covers?.[String(a.d).slice(0, 4)], im = k && doc.images?.[k]; return im && okSrc(im.src) ? h('img', {class: 'ht-cv', src: im.src, alt: String(im.alt || '')}) : null; };
+    const dots = pts.map((a, i) => { const cv = cover(a); if (cv) cv.style.setProperty('--r', ((i % 2 ? 1 : -1) * (2 + i)) + 'deg'); return h('div', {class: 'ht-pt' + (a.now ? ' now' : '') + (cv ? ' has' : '')}, cv, h('i'), h('span', {class: 'f-mono'}, a.now ? '오늘' : "'" + String(a.d).slice(2, 4))); });
     const ht = h('div', {class: 'ht', role: 'img', 'aria-label': '정규 앨범이 나온 때: ' + al.map(a => a.d).join(', ')}, ...segs, ...dots);
     const last = al.length ? al.at(-1).t : nowT - 4, first = al.length ? al[0].t : last;
     const place = q => {
@@ -263,7 +600,7 @@ function intro(s) {
       place(1); ht.style.setProperty('--hot', 1);
       stage.append(
         card('도입부 A / 1. 마지막 앨범', lay(s1)),
-        card('2. 날짜가 흐른다', note(`${sy}. ${p2(sm)}부터 접속한 날까지, 한 달에 ${num(c.pxPerMonth) || 52}px씩 스크롤하는 동안 날짜만 보입니다.`)),
+        card('2. 날짜가 흐른다', note(`${sy}. ${p2(sm)}부터 접속한 날까지, 한 달에 ${num(c.pxPerMonth) || 26}px씩 스크롤하는 동안 날짜만 보입니다.`)),
         card('3. 오늘에서 멈춘다', lay(dayEl, s3), note('날수는 접속한 날 기준으로 계산됩니다.')),
         card('4. 뒤로 당겨 전체를 본다', lay(ht, s4)),
         card('5. 다섯 장', lay(h('div', {class: 'pile'}, s5a, s5b))));
@@ -272,17 +609,24 @@ function intro(s) {
 
     const vh = () => stage.offsetHeight || innerHeight;
     const dateL = lay(date), stopL = lay(dayEl, s3), tlL = lay(ht, h('div', {class: 'stack'}, s4, h('div', {class: 'pile'}, s5a, s5b)));
-    stage.append(lay(s1), dateL, stopL, tlL);
+    const pr = D() === 'B' ? printEl('teen', -1.4) : null;
+    stage.append(lay(pr, s1), dateL, stopL, tlL);
     const L1 = 1.5, L3 = 1.7, L4 = 3.4;
-    const G = () => months * (num(c.pxPerMonth) || 52) / vh(); // 한 달이 일정한 스크롤 거리다
+    const G = () => months * (num(c.pxPerMonth) || 26) * (pr ? 0.6 : 1) / vh(); // 한 달이 일정한 스크롤 거리다 (사진첩은 바래는 사진 한 장뿐이라 조금 짧게)
     total = () => L1 + G() + L3 + L4;
     update = p => {
       const T1 = L1, T2 = T1 + G(), T3 = T2 + L3;
       s1.style.opacity = ramp(p, 0.1, 0.5) * (1 - ramp(p, T1 - 0.35, T1 - 0.05));
       const m = ramp(p, T1 + 0.1, T2), mi = Math.round(m * months), k = ramp(p, T2, T2 + 0.25), out3 = 1 - ramp(p, T3 - 0.3, T3 - 0.05);
+      if (pr) { // 사진첩: 날짜가 흐르는 동안 사진은 그 자리에 남아 조금씩 바래고 멀어진다. 오늘에 닿으면 치워진다.
+        const q = ramp(p, -0.6, 0.3), age = ramp(p, T1 - 0.2, T2), gone = ramp(p, T2 - 0.02, T2 + 0.2);
+        pr.style.opacity = Math.min(1, q * 2.5) * (1 - 0.55 * age) * (1 - gone);
+        pr.style.transform = `translateY(${(1 - q) * 80 - gone * 50}px) rotate(${-1.4 + (1 - q) * 5 - gone * 3}deg) scale(${1 - 0.16 * age})`;
+        pr.style.filter = age > 0 ? `sepia(${(age * 0.55).toFixed(2)}) saturate(${(1 - age * 0.5).toFixed(2)})` : '';
+      }
       date.textContent = m >= 1 ? `${now.getFullYear()}. ${p2(now.getMonth() + 1)}. ${p2(now.getDate())}` : `${sy + Math.floor((sm - 1 + mi) / 12)}. ${p2((sm - 1 + mi) % 12 + 1)}`;
       dateL.style.opacity = ramp(p, T1, T1 + 0.08) * out3;
-      date.style.transform = `translateY(${-k * 25}svh) scale(${1 - 0.62 * k})`; // 멈춘 날짜는 위로 물러나 작아진다
+      date.style.transform = `translateY(${(pr ? (1 - k) * 27 : 0) - k * 25}svh) scale(${(pr ? 0.72 + 0.28 * k : 1) * (1 - 0.62 * k)})`; // 멈춘 날짜는 위로 물러나 작아진다. 사진첩에서는 흐르는 동안 사진 아래(첫 문장이 있던 자리)에 있다
       stopL.style.opacity = out3;
       dayEl.style.opacity = p >= T2 + 0.25 ? 1 : 0; // 흐르던 것이 멈춘 자리라 페이드 없이 그냥 있다
       s3.style.opacity = ramp(p, T2 + 0.65, T2 + 0.95);
@@ -304,11 +648,13 @@ function intro(s) {
         card('4. 다섯 장', lay(s4)));
       return root;
     }
-    stage.append(lay(s1), lay(h('div', {class: 'pile'}, ...pile)), lay(h('div', {class: 'pile'}, s3a, s3b)), lay(s4));
+    const prB = D() === 'B' ? printEl('live', -1.4) : null;
+    stage.append(lay(prB, s1), lay(h('div', {class: 'pile'}, ...pile)), lay(h('div', {class: 'pile'}, s3a, s3b)), lay(s4));
     const A = 1.5, B = A + 0.5 + pile.length * 0.45 + 0.7, C = B + 1.7;
     total = () => C + 1.2;
     update = p => {
       s1.style.opacity = ramp(p, 0.1, 0.5) * (1 - ramp(p, A - 0.35, A - 0.05));
+      if (prB) layPrint(prB, p, A);
       const outB = 1 - ramp(p, B - 0.35, B - 0.05);
       pile.forEach((e, i) => { const q = ramp(p, A + 0.15 + i * 0.45, A + 0.27 + i * 0.45); e.style.opacity = q * outB; e.style.transform = `translateY(${(q - 1) * 9}px)`; }); // 한 줄씩 내려앉는다
       const outC = 1 - ramp(p, C - 0.35, C - 0.05);
@@ -324,13 +670,13 @@ function intro(s) {
 }
 
 // ---------- 쉬면 잊힌다는데 ----------
-function search(s) {
-  const quiet = h('section', {class: 'sec paper quiet'}, P(s.head, 'f-head', 'h2'), P(s.quiet, 'f-body'));
-  const W = 390, H = 420, X = i => 50 + i * 93, Y = v => 380 - v / 130 * 340;
+// 그래프만 따로 만든다 (세 디자인이 같은 그래프를 쓴다). draw(pb)의 pb는 "몇 번째 문장까지 왔는지"다.
+function chartParts(s, W = 390, H = 420) {
+  const X = i => W * 0.128 + i * W * 0.2385, Y = v => H - 40 - v / 130 * (H - 80);
   const me = s.teams.find(t => t.name === s.focus), others = s.teams.filter(t => t !== me);
   const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `음반을 낸 해를 100으로 둔 검색 관심. ${s.teams.map(t => t.name + ' ' + t.v.filter(v => v != null).join(', ')).join(' / ')}`});
-  const xl = (s.xLabels || []).slice(0, 4).map((t, i) => S('text', {x: X(i), y: 406, class: 'xl', 'text-anchor': 'middle'}, t));
-    const base = S('line', {x1: X(0) - 24, x2: X(0) - 24, y1: Y(100), y2: Y(100), class: 'base'});
+  const xl = (s.xLabels || []).slice(0, 4).map((t, i) => S('text', {x: X(i), y: H - 14, class: 'xl', 'text-anchor': 'middle'}, t));
+  const base = S('line', {x1: X(0) - 24, x2: X(0) - 24, y1: Y(100), y2: Y(100), class: 'base'});
   const baseLb = S('text', {x: X(3) + 28, y: Y(100) + 4, class: 'bl'}, '100');
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const lines = others.map(t => {
@@ -344,21 +690,17 @@ function search(s) {
   const dots = mp.map(p => S('circle', {cx: p[0], cy: p[1], r: 5, class: 'dot'}));
   const avg = (cat, i) => { const xs = others.filter(t => t.cat === cat && t.v[i] != null).map(t => t.v[i]); return Math.round(xs.reduce((a, b) => a + b, 0) / xs.length); };
   const avgLb = (cat, dy) => [0, 1].map(i => S('text', {x: X(i + 1), y: Y(avg(cat, i)) + dy, class: 'avg', 'text-anchor': 'middle'}, avg(cat, i)));
-  const idolLb = avgLb('idol', 24), indieLb = avgLb('indie', 24);
+  const idolLb = avgLb('idol', H > 300 ? 24 : 15), indieLb = avgLb('indie', H > 300 ? 24 : 15);
   svg.append(...xl, base, baseLb, ...lines.map(l => l.el), ...idolLb, ...indieLb, ...segs.map(g => g.el), ...dots);
 
   const heroN = h('b'), heroU = h('span'), hero = h('div', {class: 'hero', 'aria-hidden': 'true'}, heroN, heroU);
   const name = h('div', {class: 'name'}, String(s.focus));
-  name.style.right = (100 - mp[3][0] / W * 100 - 3) + '%'; name.style.top = (mp[3][1] / H * 100 - 11.5) + '%';
+  name.style.right = (100 - mp[3][0] / W * 100 - 3) + '%'; name.style.top = (mp[3][1] / H * 100 - (H > 300 ? 11.5 : 17)) + '%';
   const wrap = h('div', {class: 'chartwrap'}, svg, hero, name);
-  const caps = s.beats.map(b => P(b, 'f-body cap'));
-  const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage gstage'});
-  root.append(stage);
   const idx = c => s.beats.findIndex(b => b.cue === c);
-  const BL = 0.95; // 문장 하나가 차지하는 스크롤 길이 (화면 높이의 배수)
 
-  const update = p => {
-    const pb = p / BL, at = (c, a, b) => idx(c) < 0 ? 1 : ramp(pb - idx(c), a, b);
+  const draw = pb => {
+    const at = (c, a, b) => idx(c) < 0 ? 1 : ramp(pb - idx(c), a, b);
     xl.forEach(e => { e.style.opacity = 0.6 * ramp(pb, 0, 0.3); });
     // 재는 방법을 말하는 동안 기준선이 그어진다
     base.setAttribute('x2', X(0) - 24 + (X(3) - X(0) + 48) * at('base', 0.2, 0.8));
@@ -376,7 +718,7 @@ function search(s) {
       hero.style.opacity = (st > 0 ? Math.min(1, st * 4) : 0) * fade;
       hero.style.transform = `scale(${1 + (1 - st) * 0.45}) rotate(${(1 - st) * -5}deg)`; // 도장처럼 위에서 눌러 찍는다
     }
-    // 다른 열한 팀: 색 없이 종이색 농도로만
+    // 다른 열한 팀: 색 없이 농도로만
     const eI = at('idol', 0, 0.2) - at('indie', 0, 0.2), eN = at('indie', 0, 0.2) - at('only', 0, 0.2), eO = at('only', 0, 0.25);
     lines.forEach((l, k) => {
       const dr = at('others', 0.22 + k * 0.035, 0.5 + k * 0.035);
@@ -388,6 +730,21 @@ function search(s) {
     const ns = at('only', 0.58, 0.72);
     name.style.opacity = ns > 0 ? Math.min(1, ns * 4) : 0;
     name.style.transform = `rotate(${3 - (1 - ns) * 9}deg) scale(${1 + (1 - ns) * 0.4})`; // 결론이 뜬 뒤에 이름표가 탁 붙는다
+  };
+  return {wrap, draw};
+}
+
+function search(s) {
+  const album = D() === 'B'; // 디자인 B: 밝은 면 없이, 그래프만 바랜 종이 기록 카드 위에 놓는다
+  const quiet = h('section', {class: `sec ${album ? 'ink' : 'paper'} quiet`}, P(s.head, 'f-head', 'h2'), P(s.quiet, 'f-body'));
+  const {wrap, draw} = chartParts(s);
+  const caps = s.beats.map(b => P(b, 'f-body cap'));
+  const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage gstage'});
+  root.append(stage);
+  const BL = 0.95; // 문장 하나가 차지하는 스크롤 길이 (화면 높이의 배수)
+  const update = p => {
+    const pb = p / BL;
+    draw(pb);
     // 문장: 조용한 문장은 조용히, 숫자가 주인공인 세 화면은 자막처럼 자르고, 결론은 한 박자 늦게
     caps.forEach((e, j) => {
       const l = pb - j, cue = s.beats[j].cue;
@@ -411,24 +768,615 @@ function search(s) {
 
 function pending(s) { return h('section', {class: 'sec paper pending'}, P(s.note, 'f-mono')); }
 
+// ---------- 화면에 들어온 정도에 따라 움직이는 요소 ----------
+// 스크롤 위치가 곧 진행이라서, 멈추면 멈추고 거꾸로 올리면 거꾸로 돌아간다.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let watched = [];
+function watch(el, fn) {
+  if (mode === 'edit' || reduce) { fn(1); return el; }
+  fn(0); watched.push([el, fn]);
+  return el;
+}
+const rnd = seed => { let x = (seed * 2654435761 + 97) >>> 0; return () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; };
+const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+// 가위로 자른 종이: 네 변이 조금씩 비뚤고, 조각마다 다르다
+const cut = r => `polygon(${(r() * 2).toFixed(1)}% ${(r() * 9).toFixed(1)}%,${(98 + r() * 2).toFixed(1)}% ${(r() * 9).toFixed(1)}%,${(98 + r() * 2).toFixed(1)}% ${(91 + r() * 9).toFixed(1)}%,${(r() * 2).toFixed(1)}% ${(91 + r() * 9).toFixed(1)}%)`;
+// 탁 붙는다: 조금 떠서 비뚤게 있다가 제 각도로 내려앉는다
+const stampStyle = (el, st, rot, pre = '') => { el.style.opacity = st > 0 ? Math.min(1, st * 4) : 0; el.style.transform = `${pre}rotate(${rot - (1 - st) * 7}deg) scale(${1 + (1 - st) * 0.35})`; };
+const stamp = (el, rot = 0) => watch(el, v => stampStyle(el, ramp(v, 0.16, 0.27), rot));
+
+// ---------- 흐르는 구간: 글과 숫자와 띠가 위에서 아래로 놓인다 ----------
+const ITEMS = {
+  head: (it, r) => {
+    if (D() === 'B' && it.big) {
+      const e = P(it, 'f-head word', 'h2');
+      return watch(h('div', {class: 'beat wordbeat'}, e), v => { const a = ramp(v, 0.18, 0.62); e.style.opacity = a; e.style.filter = a < 1 ? `blur(${((1 - a) * 22).toFixed(1)}px)` : ''; e.style.transform = `scale(${(1.3 - 0.3 * a).toFixed(3)})`; });
+    }
+    if (!it.strip) return P(it, 'f-head', 'h2');
+    const e = P(it, 'f-head hstrip', 'h2');
+    e.style.clipPath = cut(r);
+    return stamp(e, -2.6 + r() * 1.2);
+  },
+  info: it => P(it, 'f-mono info'),
+  body: it => P(it, 'f-body'),
+  say: it => {
+    const e = P(it, 'f-say em');
+    if (D() !== 'B') return e;
+    // 사진첩: 핵심 문장은 화면에 혼자 선다. 번져 있다가 또렷해지고, 지나가면 어두워진다 (영화의 자막 한 장)
+    return watch(h('div', {class: 'beat'}, e), v => {
+      const a = ramp(v, 0.3, 0.68), o = 1 - ramp(v, 1.02, 1.3);
+      e.style.opacity = a * o; e.style.filter = a < 1 ? `blur(${((1 - a) * 10).toFixed(1)}px)` : '';
+      e.style.transform = `translateY(${((1 - a) * 18).toFixed(1)}px)`;
+    });
+  },
+  // 두 비율이 뒤집히는 것을 한 그림으로: 왼쪽 기둥에서 오른쪽 기둥으로 선이 건너간다
+  flip: (it, r, sec) => flipChart(sec),
+  big: it => {
+    if (D() === 'B' && num(it.of) > 0) return dotField(it);
+    const row = h('div', {class: 'bigrow'}, P(it.n, 'bign', 'b'), P(it.unit, 'bigu', 'span'));
+    stamp(row, 0);
+    return h('div', {class: 'big' + (it.pink ? ' pk' : '')}, P(it.cap, 'f-mono bigc', 'div'), row);
+  },
+  strips: (it, r) => h('div', {class: 'strips'}, ...it.list.map(o => { const e = P(o, 'lab', 'span'); e.style.clipPath = cut(r); return stamp(e, (r() - 0.5) * 6.5); })),
+  bars: it => {
+    const max = num(it.max) || Math.max(...it.rows.map(x => num(x.v)));
+    return h('div', {class: 'bars'}, it.title ? P(it.title, 'bart', 'div') : null, ...it.rows.map(x => {
+      const bar = h('i'), val = h('b', {}, x.v + (it.unit || ''));
+      bar.style.setProperty('--f', num(x.v) / max);
+      const row = h('div', {class: 'bar' + (x.me ? ' me' : '')}, h('span', {class: 'bn'}, String(x.name)), h('div', {class: 'bt'}, bar, val));
+      return watch(row, v => { bar.style.transform = `scaleX(${ramp(v, 0.14, 0.42)})`; val.style.opacity = ramp(v, 0.42, 0.46); }); // 막대가 다 자란 뒤에 숫자가 붙는다
+    }));
+  },
+  wall: (it, r) => h('div', {class: 'wall'}, ...it.cards.map(c => {
+    const e = h('div', {class: 'fly'}, P(c, 'flt', 'div'), h('span', {class: 'f-mono'}, '조회수 ' + c.v));
+    e.style.clipPath = cut(r);
+    return stamp(e, (r() - 0.5) * 5);
+  })),
+  quote: (it, r) => {
+    const rot = (r() - 0.5) * 2.6, e = h('figure', {class: 'quote'}, P(it, 'qt', 'blockquote'), it.by ? P(it.by, 'f-mono qby', 'figcaption') : null);
+    e.style.clipPath = cut(r);
+    return stamp(e, rot);
+  },
+  slot: it => P(it, 'f-mono slot', 'div'),
+  qslot: (it, r) => { const e = P(it, 'f-mono qslot', 'div'); e.style.transform = `rotate(${((r() - 0.5) * 3).toFixed(2)}deg)`; e.style.clipPath = cut(r); return e; }
+};
+// 글 한 건이 점 하나다. 전부 찍힌 뒤에 그 말이 나온 글만 분홍으로 남는다.
+function dotField(it) {
+  const N = Math.min(40000, Math.round(num(it.of))), lit = Math.min(60, Math.max(0, Math.round(num(it.n?.t))));
+  const cv = h('canvas', {role: 'img', 'aria-label': `${N.toLocaleString('ko-KR')}건 가운데 ${lit}건`}), cnt = h('div', {class: 'f-mono dots-cnt'});
+  const row = h('div', {class: 'bigrow'}, P(it.n, 'bign', 'b'), P(it.unit, 'bigu', 'span'));
+  const st = h('div', {class: 'dots-st'}, P(it.cap, 'f-mono bigc', 'div'), cv, cnt, row), wrap = h('div', {class: 'dots' + (lit ? ' pk' : '')}, st);
+  const rr = rnd(hash('dots' + N)), hot = Array.from({length: lit}, () => Math.floor((0.2 + rr() * 0.6) * N));
+  let w = 0, hh = 0, cols = 1, cell = 1, dpr = 1, last = -1;
+  const layout = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; hh = cv.clientHeight;
+    if (!w || !hh) return;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
+    cols = Math.ceil(Math.sqrt(N * w / hh)); cell = Math.min(w / cols, hh / Math.ceil(N / cols)); last = -1;
+  };
+  const draw = p => {
+    if (!w) layout();
+    if (!w || Math.abs(p - last) < 0.0015) return;
+    last = p;
+    const fill = ramp(p, 0.05, 0.6), k = Math.floor(N * fill * fill * (3 - 2 * fill)), hi = ramp(p, 0.64, 0.76), x = cv.getContext('2d');
+    const ox = (w - cols * cell) / 2, d = Math.max(1, cell * 0.56);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hh);
+    x.fillStyle = `rgba(216,207,189,${(0.82 - 0.56 * hi).toFixed(3)})`;
+    for (let i = 0; i < k; i++) x.fillRect(ox + (i % cols) * cell, Math.floor(i / cols) * cell, d, d);
+    if (hi > 0) for (const i of hot) { // 그 말이 나온 글
+      const cx = ox + (i % cols) * cell + d / 2, cy = Math.floor(i / cols) * cell + d / 2;
+      x.fillStyle = `rgba(217,138,166,${(0.22 * hi).toFixed(3)})`; x.beginPath(); x.arc(cx, cy, 5 + 9 * hi, 0, 7); x.fill();
+      x.fillStyle = '#e59ab6'; x.beginPath(); x.arc(cx, cy, 1.5 + 3 * hi, 0, 7); x.fill();
+    }
+    cnt.textContent = k.toLocaleString('ko-KR') + '건'; cnt.style.opacity = 0.85 * (1 - hi);
+    stampStyle(row, ramp(p, 0.74, 0.84), 0);
+  };
+  scenes.push({size: layout, run: () => { const r = wrap.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) draw(clamp01(-r.top / Math.max(1, r.height - innerHeight))); }});
+  return wrap;
+}
+// 댓글의 두 비율(가수를 말한 댓글 / "너"에게 쓴 댓글)을 선으로 잇는다. 다른 가수는 내려가고 검정치마만 올라간다.
+function flipChart(sec) {
+  const bs = sec.items.filter(x => x.type === 'bars');
+  if (bs.length < 2) return null;
+  const rows = bs[0].rows.map(x => ({name: String(x.name), a: num(x.v), b: num((bs[1].rows.find(y => y.name === x.name) || {}).v), me: !!x.me}));
+  const max = Math.max(num(bs[0].max), num(bs[1].max), ...rows.map(x => Math.max(x.a, x.b))) * 1.08, unit = String(bs[0].unit || '');
+  const NS = 'http://www.w3.org/2000/svg', el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = el('svg', {role: 'img', 'aria-label': rows.map(x => `${x.name}: ${x.a}${unit}에서 ${x.b}${unit}`).join(', ')});
+  const hd = h('div', {class: 'flip-hd f-mono'}, h('div', {}, String(bs[0].title?.t || '')), h('div', {}, String(bs[1].title?.t || '')));
+  const wrap = h('div', {class: 'flip'}, h('div', {class: 'flip-st'}, hd, svg));
+  let parts = [], last = -1;
+  const layout = () => {
+    const w = svg.clientWidth, hh = svg.clientHeight;
+    if (!w || !hh) return;
+    svg.setAttribute('viewBox', `0 0 ${w} ${hh}`); svg.replaceChildren(); last = -1;
+    const xl = Math.max(112, w * 0.3), xr = w - Math.max(62, w * 0.16), Y = v => 16 + (1 - v / max) * (hh - 32);
+    const spread = key => { // 가까운 이름표끼리 겹치지 않게 벌린다
+      const o = rows.map((x, i) => ({i, y: Y(x[key])})).sort((p, q) => p.y - q.y);
+      for (let i = 1; i < o.length; i++) if (o[i].y - o[i - 1].y < 19) o[i].y = o[i - 1].y + 19;
+      const out = []; o.forEach(p => { out[p.i] = p.y; }); return out;
+    };
+    const la = spread('a'), lb = spread('b');
+    svg.append(el('line', {x1: xl, x2: xl, y1: 8, y2: hh - 8, class: 'fx'}), el('line', {x1: xr, x2: xr, y1: 8, y2: hh - 8, class: 'fx'}));
+    parts = rows.map((x, i) => {
+      const c = x.me ? 'me' : '', ln = el('line', {x1: xl, y1: Y(x.a), x2: xl, y2: Y(x.a), class: 'fl ' + c}), d1 = el('circle', {cx: xl, cy: Y(x.a), r: x.me ? 5 : 3.5, class: 'fd ' + c}), d2 = el('circle', {cx: xl, cy: Y(x.a), r: x.me ? 6 : 3.5, class: 'fd ' + c});
+      const t1 = el('text', {x: xl - 12, y: la[i] + 4, 'text-anchor': 'end', class: 'ft ' + c}), t2 = el('text', {x: xr + 12, y: lb[i] + 5, 'text-anchor': 'start', class: 'ft big ' + c});
+      t1.textContent = `${x.name} ${x.a}${unit}`; t2.textContent = x.b + unit;
+      svg.append(ln, d1, d2, t1, t2);
+      return {ln, d1, d2, t1, t2, x0: xl, y0: Y(x.a), x1: xr, y1: Y(x.b), me: x.me};
+    });
+  };
+  const draw = p => {
+    if (!parts.length) layout();
+    if (!parts.length || Math.abs(p - last) < 0.002) return;
+    last = p;
+    hd.children[0].style.opacity = ramp(p, 0.02, 0.12); hd.children[1].style.opacity = ramp(p, 0.36, 0.46);
+    parts.forEach((o, i) => {
+      const a = ramp(p, 0.06 + i * 0.05, 0.16 + i * 0.05), q = ramp(p, o.me ? 0.56 : 0.38, o.me ? 0.84 : 0.6), e = q * q * (3 - 2 * q); // 다른 가수가 먼저 내려가고, 검정치마가 나중에 올라간다
+      const X = o.x0 + (o.x1 - o.x0) * e, Yv = o.y0 + (o.y1 - o.y0) * e;
+      o.d1.style.opacity = a; o.t1.style.opacity = a;
+      o.ln.setAttribute('x2', X); o.ln.setAttribute('y2', Yv); o.ln.style.opacity = e > 0 ? 1 : 0;
+      o.d2.setAttribute('cx', X); o.d2.setAttribute('cy', Yv); o.d2.style.opacity = e > 0 ? 1 : 0;
+      o.t2.style.opacity = ramp(q, 0.9, 1);
+    });
+  };
+  scenes.push({size: () => { parts = []; }, run: () => { const r = wrap.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) draw(clamp01(-r.top / Math.max(1, r.height - innerHeight))); }});
+  return wrap;
+}
+function flow(s) {
+  const el = h('section', {class: 'sec flow ' + (D() === 'B' ? 'ink' : s.face || 'paper')});
+  s.items.forEach((it, k) => {
+    const f = ITEMS[it.type];
+    if (!f || (it.only && it.only !== D())) return;
+    const n = f(it, rnd(hash(s.id) + k * 17), s);
+    if (n) el.append(n);
+  });
+  return el;
+}
+
+// ---------- 석 달 동안 세 밴드의 활동 ----------
+function months(s) {
+  const album = D() === 'B', top = h('section', {class: `sec ${album ? 'ink' : 'paper'} flow lead`}, P(s.head, 'f-head', 'h2'), P(s.lead, 'f-body'));
+  const root = h('section', {class: `sec ${album ? 'ink' : 'paper'} scene`}), stage = h('div', {class: 'stage gstage'});
+  root.append(stage);
+  const [y0, m0, d0] = ymd(s.from), day = d => { const [y, m, dd] = ymd(d); return (Date.UTC(y, m - 1, dd) - Date.UTC(y0, m0 - 1, d0)) / 864e5; }, span = day(s.to) + 1;
+  const short = it => { const [, m, d] = ymd(it.d); return `${m}.${d}` + (it.d2 ? '~' + ymd(it.d2)[2] : ''); };
+  const cols = s.teams.map((t, ci) => {
+    const r = rnd(ci * 31 + 5), body = h('div', {class: 'colb'});
+    const strips = t.items.map(it => {
+      const e = h('div', {class: 'cs'}, h('span', {class: 'f-mono'}, short(it)), ' ' + it.t);
+      e.style.clipPath = cut(r); e.style.marginLeft = (r() * 8).toFixed(1) + '%';
+      body.append(e);
+      return {e, y: day(it.d) / span, rot: (r() - 0.5) * 4};
+    });
+    const lo = num(t.fol?.[0]), hi = num(t.fol?.[1]);
+    const solid = h('i'), range = h('u'), fb = h('div', {class: 'fb'}, range, solid), fnum = h('span', {class: 'f-mono'}, `${lo}~${hi}`);
+    solid.style.width = lo / 10 + '%'; range.style.width = hi / 10 + '%'; // 막대 끝까지가 하루 1,000명
+    return {t, body, strips, fb, fnum, el: h('div', {class: 'col' + (t.me ? ' me' : '')}, h('div', {class: 'colh'}, h('span', {}, String(t.name))), body), fol: h('div', {class: 'folc' + (t.me ? ' me' : '')}, fb, fnum)};
+  });
+  const gut = h('div', {class: 'gut'});
+  for (let m = m0; m <= ymd(s.to)[1]; m++) { const e = h('span', {class: 'f-mono'}, m + '월'); e.style.top = (day(`${y0}-${m}-1`) / span * 100) + '%'; gut.append(e); }
+  const folBand = h('div', {class: 'fol'}, h('div'), ...cols.map(c => c.fol));
+  const folNote = P(s.folNote, 'f-mono folnote', 'div');
+  const wrap = h('div', {class: 'calwrap', role: 'img', 'aria-label': s.teams.map(t => `${t.name}: ${t.items.map(it => short(it) + ' ' + it.t).join(', ')}`).join(' / ')}, h('div', {class: 'cal'}, h('div', {class: 'gutc'}, h('div', {class: 'colh'}, ' '), gut), ...cols.map(c => c.el)), folBand, folNote);
+  // 날짜 순서대로 놓되, 띠끼리 겹치면 아래로 민다 (같은 주에 일정이 몰린 팀은 띠가 다닥다닥 붙는다)
+  const layout = () => cols.forEach(c => {
+    const H = c.body.clientHeight, ys = [];
+    let free = -99;
+    c.strips.forEach((x, i) => { ys[i] = Math.max(x.y * H, free); free = ys[i] + x.e.offsetHeight + 2; });
+    for (let i = ys.length - 1, lim = H; i >= 0; i--) { ys[i] = Math.min(ys[i], lim - c.strips[i].e.offsetHeight); lim = ys[i] - 2; } // 달력 아래로 넘치지 않게 위로 되민다
+    c.strips.forEach((x, i) => { x.e.style.top = ys[i] + 'px'; });
+  });
+  if (album) wrap.classList.add('paper', 'reccard');
+  const caps = s.beats.map(b => P(b, 'f-body cap'));
+  if (album) {
+    // 사진첩: 달력을 화면보다 길게 키우고, 석 달을 위에서 아래로 한 번에 내려가며 본다. 일정은 그 날짜를 지날 때 세 팀이 함께 붙는다.
+    const DAY = Math.max(20, Math.min(30, innerHeight / 34)); // 하루의 높이 (px)
+    wrap.classList.add('tall');
+    cols.forEach(c => { c.body.style.height = span * DAY + 'px'; c.strips.forEach(x => watch(x.e, v => stampStyle(x.e, ramp(v, 0.1, 0.19), x.rot))); });
+    // 달력 끝의 비교: 한 일(일정 수)과 얻은 것(하루 팔로워 증가)을 팀마다 나란히 놓는다. 검정치마는 왼쪽이 가장 짧고 오른쪽은 잔나비만큼 길다.
+    folBand.remove();
+    const maxHi = Math.max(1, ...cols.map(c => num(c.t.fol?.[1])));
+    const cmp = h('div', {class: 'cmp'}, h('div', {class: 'cmp-h f-mono'}, h('span', {}, '석 달의 일정'), h('span', {}, '하루에 늘어난 팔로워')), ...cols.map(c => {
+      const lo = num(c.t.fol?.[0]), hi = num(c.t.fol?.[1]);
+      const dots = c.t.items.map(() => h('i')), bar = h('div', {class: 'cmp-bar'}, h('u'), h('b'));
+      bar.style.setProperty('--lo', lo / maxHi); bar.style.setProperty('--hi', hi / maxHi);
+      const cnt = h('span', {class: 'cmp-n'}, String(c.t.items.length)), val = h('span', {class: 'cmp-v'}, `${lo}~${hi}`);
+      const row = h('div', {class: 'cmp-row' + (c.t.me ? ' me' : '')}, h('div', {class: 'cmp-name'}, h('span', {}, String(c.t.name))), h('div', {class: 'cmp-l'}, h('div', {class: 'cmp-dots'}, ...dots), cnt), h('div', {class: 'cmp-r'}, bar, val));
+      // 일정이 하나씩 찍힌 다음에 팔로워 막대가 자란다
+      return watch(row, v => { dots.forEach((d, i) => { d.style.opacity = ramp(v, 0.12 + i * 0.016, 0.13 + i * 0.016); }); cnt.style.opacity = ramp(v, 0.26, 0.29); bar.style.transform = `scaleX(${ramp(v, 0.3, 0.52)})`; val.style.opacity = ramp(v, 0.52, 0.56); });
+    }), folNote);
+    // 팀마다의 문장은 달력 안에 연필로 적는다: 그 팀의 칸에서 일정이 가장 오래 비는 자리에
+    const notes = s.beats.map((b, j) => ({e: caps[j], c: cols.find(x => x.t.name === b.cue)})).filter(n => n.c);
+    notes.forEach(n => {
+      n.e.className = 'pc hand'; n.c.body.append(n.e);
+      watch(n.e, v => { const q = ramp(v, 0.14, 0.55); n.e.style.clipPath = `inset(0 0 ${((1 - q) * 100).toFixed(1)}% 0)`; }); // 위에서부터 써 내려간다
+    });
+    const lay2 = () => {
+      layout();
+      notes.forEach(n => {
+        const H = n.c.body.clientHeight, edges = [0, ...n.c.strips.flatMap(x => [x.e.offsetTop, x.e.offsetTop + x.e.offsetHeight]), H];
+        let best = [0, 0];
+        for (let i = 0; i < edges.length; i += 2) if (edges[i + 1] - edges[i] > best[1] - best[0]) best = [edges[i], edges[i + 1]];
+        n.e.style.top = Math.max(best[0] + 18, Math.min(best[1] - n.e.offsetHeight - 18, best[0] + (best[1] - best[0]) * 0.22)) + 'px';
+      });
+    };
+    scenes.push({size: lay2, run: () => {}});
+    return [top, h('section', {class: 'sec ink calsec'}, h('div', {class: 'calrow'}, wrap), cmp, ...caps.filter((e, j) => s.beats[j].cue === 'fol'))];
+  }
+  const BL = 1.15;
+  const update = p => {
+    const pb = p / BL;
+    s.beats.forEach((b, j) => {
+      const l = pb - j, q = ramp(l, 0.04, 0.2), last = j === s.beats.length - 1;
+      caps[j].style.opacity = q * (last ? 1 : 1 - ramp(l, 0.86, 0.98));
+      caps[j].style.transform = `translateY(${(1 - q) * 10}px)`;
+      const c = cols.find(x => x.t.name === b.cue);
+      if (c) c.strips.forEach((x, i) => { const a = 0.14 + i * 0.6 / c.strips.length; stampStyle(x.e, ramp(l, a, a + 0.07), x.rot); });
+      if (b.cue === 'fol') {
+        folBand.style.opacity = folNote.style.opacity = ramp(l, 0.04, 0.16);
+        cols.forEach((x, i) => { x.fb.style.transform = `scaleX(${ramp(l, 0.16 + i * 0.12, 0.42 + i * 0.12)})`; x.fnum.style.opacity = ramp(l, 0.44 + i * 0.12, 0.48 + i * 0.12); });
+      }
+    });
+  };
+  if (mode === 'edit') {
+    stage.append(card('달력 (마지막 모습)', wrap), ...s.beats.map((b, j) => card(`문장 ${j + 1} / ${b.cue}`, caps[j])));
+    requestAnimationFrame(() => { layout(); update(s.beats.length * BL); caps.forEach(e => { e.style.opacity = ''; e.style.transform = ''; }); });
+    return [top, root];
+  }
+  stage.append(wrap, h('div', {class: 'caps'}, ...caps));
+  const size = () => { root.style.height = `calc(${s.beats.length * BL + 1} * 100svh)`; layout(); };
+  root.style.height = `calc(${s.beats.length * BL + 1} * 100svh)`;
+  update(-1);
+  scenes.push({size, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(-r.top / (stage.offsetHeight || innerHeight)); }});
+  return [top, root];
+}
+
+// ---------- 일해라 조휴일! ----------
+// 같은 말이 크기와 기울기를 달리해 하나씩 붙는다. 여러 사람이 저마다 붙인 것이라서다.
+function chant(s) {
+  const root = h('section', {class: 'sec ink scene'}), stage = h('div', {class: 'stage'});
+  root.append(stage);
+  const SPOT = [[30, 13, 5.4, 2], [74, 44, 4.6, -2.5], [72, 19, 4.2, -1.5], [27, 47, 6, 1.5], [53, 59, 5.4, 3], [50, 31, 11.5, -3]]; // [가로 %, 세로 %, 글자 크기 vw, 기울기]
+  const main = P(s.head, 'lab chl main', 'h2'), say = P(s.say, 'f-body');
+  if (mode === 'edit') { stage.append(card('일해라 (같은 말이 여섯 번 붙음)', main), card('문장', say)); return root; }
+  const els = [...SPOT.slice(0, -1).map(() => h('div', {class: 'lab chl', 'aria-hidden': 'true'}, String(s.head.t ?? ''))), main];
+  els.forEach((e, i) => {
+    const [x, y, z] = SPOT[i], r = rnd(i * 13 + 2);
+    e.style.left = x + '%'; e.style.top = y + '%'; e.style.clipPath = cut(r);
+    if (!(e === main && s.head.size)) e.style.fontSize = `clamp(${Math.round(z * 3.9)}px,${z}vw,${Math.round(z * 11)}px)`;
+  });
+  stage.append(...els, h('div', {class: 'chsay'}, say));
+  const update = p => {
+    els.forEach((e, i) => { const a = 0.25 + i * 0.3; stampStyle(e, ramp(p, a, a + 0.09), SPOT[i][3], 'translate(-50%,-50%) '); });
+    say.style.opacity = ramp(p, 2.25, 2.55); // 외침이 다 붙은 뒤에 뜻을 조용히 풀어 준다
+  };
+  root.style.height = 'calc(4.2 * 100svh)';
+  update(-1);
+  scenes.push({size: () => {}, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(-r.top / (stage.offsetHeight || innerHeight)); }});
+  return root;
+}
+
+// ---------- 디자인 A / B / C ----------
+// 글은 한 벌이고, 디자인은 그 글을 그리는 방식만 다르다. 무엇을 볼지는 이 브라우저에만 기억한다.
+let design = (() => { try { const v = localStorage.getItem('bs-design'); return ['A', 'B', 'C'].includes(v) ? v : 'A'; } catch (e) { return 'A'; } })();
+const D = () => mode === 'edit' ? 'A' : design; // 고칠 때는 A의 펼친 화면을 쓴다 (고친 글은 셋 다에 반영된다)
+const PROTO = ['title', 'intro', 'rest']; // B와 C는 아직 이 세 구간만 있다
+const okSrc = s => /^(?![\/.])[^"'<>()\\:?#\n]+\.(png|jpe?g|webp|avif|gif)$/i.test(s || '');
+
+// ---------- 디자인 B: 오래된 사진첩 ----------
+// 인화지: 흰 테두리가 있는 사진 한 장. 날짜와 출처는 뒷면 메모처럼 아래에 작게.
+function printEl(key, rot = 0) {
+  const im = doc.images?.[key];
+  if (!im || !okSrc(im.src)) return null;
+  const fig = h('figure', {class: 'ph p-' + key}, h('div', {class: 'print'}, h('div', {class: 'pimg'}, h('img', {src: im.src, alt: String(im.alt || '')}))), im.memo ? h('figcaption', {class: 'f-mono memo'}, String(im.memo)) : null);
+  fig.style.setProperty('--r', rot + 'deg');
+  return fig;
+}
+// 사진이 놓인다: 아래에서 천천히 올라와 조금 돌아가며 제자리에 앉는다 (느리게, 스크롤에 묶여서)
+const layIn = (el, rot, a = 0.04, b = 0.44) => watch(el, v => {
+  const q = ramp(v, a, b), e = 1 - (1 - q) * (1 - q);
+  el.style.opacity = Math.min(1, q * 3);
+  el.style.transform = `translateY(${(1 - e) * 70}px) rotate(${rot + (1 - e) * 5}deg)`;
+});
+function posterB(s) {
+  const lines = h('div', {class: 'btl'}, ...s.lines.map(ln => P(ln, 'f-head ln' + (ln.strip ? ' pk' : ''), 'div')), s.src ? P(s.src, 'f-mono psrc', 'div') : null);
+  if (s.face === 'pink' && okSrc(doc.images?.redStage?.src)) return finale(doc.images.redStage, lines);
+  if (s.face === 'pink') { // 마지막 화면: 분홍 커튼 사진 위에 인사를 얹는다
+    const pr = printEl('curtain', 0.7);
+    if (!pr) return h('section', {class: 'sec ink b-title b-q'}, lines);
+    pr.querySelector('.pimg').append(lines);
+    const ls = [...lines.children];
+    watch(pr, v => ls.forEach((l, i) => { const q = ramp(v, 0.24 + i * 0.09, 0.34 + i * 0.09); l.style.opacity = q; l.style.transform = `translateY(${((1 - q) * 12).toFixed(1)}px)`; }));
+    return h('section', {class: 'sec ink b-end'}, layIn(pr, 0.7));
+  }
+  if (s.id === 'title' && okSrc(doc.images?.title?.src)) return titleB(s);
+  // 질문 화면: 번져 있던 글자가 내려오는 동안 또렷해진다 (첫 화면과 같은 초점의 문법)
+  return h('section', {class: 'sec ink b-title b-q'}, watch(lines, v => { const q = ramp(v, 0.25, 0.62); lines.style.filter = q < 1 ? 'blur(' + ((1 - q) * 16).toFixed(1) + 'px)' : ''; lines.style.opacity = 0.3 + 0.7 * q; }));
+}
+// 마지막 화면: 어둠에서 시작해 첫 줄이 뜨고, 붉은 무대가 밀려 들어오고, 나머지 줄이 차례로 뜬다
+function finale(im, lines) {
+  const root = h('section', {class: 'sec ink scene fin'}), stage = h('div', {class: 'stage'});
+  const photo = h('img', {class: 'fin-photo', src: im.src, alt: String(im.alt || '')}), ls = [...lines.children];
+  if (/^[\d.]+% [\d.]+%$/.test(im.pos || '')) photo.style.objectPosition = im.pos;
+  stage.append(photo, h('div', {class: 'fin-shade'}), lines); root.append(stage);
+  const update = p => {
+    photo.style.opacity = ramp(p, 0.22, 0.85);
+    photo.style.transform = `scale(${(1.24 - 0.24 * ramp(p, 0, 1.7)).toFixed(4)})`;
+    ls.forEach((l, i) => { const q = ramp(p, 0.06 + i * 0.34, 0.3 + i * 0.34); l.style.opacity = q; l.style.filter = q < 1 ? `blur(${((1 - q) * 16).toFixed(1)}px)` : ''; });
+  };
+  scenes.push({size: () => {}, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(Math.max(0, -r.top / (stage.offsetHeight || innerHeight))); }});
+  return root;
+}
+// 첫 화면 비교용: 주소에 ?title=1|2|3 을 붙이면 다른 안을 본다. 기본은 3.
+const titleVar = (() => { const v = new URLSearchParams(location.search).get('title'); return ['1', '2', '3'].includes(v) ? +v : 3; })();
+// 글자에서 가장 굵은 획의 한가운데를 찾는다 (그 획 속으로 들어가기 위해)
+function strokeCore(el) {
+  const cs = getComputedStyle(el), w = el.offsetWidth, hh = el.offsetHeight, c = document.createElement('canvas');
+  if (!w || !hh) return [0, 0, 1];
+  c.width = w; c.height = hh;
+  const x = c.getContext('2d');
+  x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if (cs.letterSpacing !== 'normal') x.letterSpacing = cs.letterSpacing;
+  const m = x.measureText(el.textContent), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+  x.fillText(el.textContent, 0, (hh - asc - desc) / 2 + asc);
+  const d = x.getImageData(0, 0, w, hh).data, on = (i, j) => i >= 0 && j >= 0 && i < w && j < hh && d[(j * w + i) * 4 + 3] > 128;
+  let best = [w / 2, hh / 2, 1];
+  for (let j = 2; j < hh; j += 3) for (let i = 2; i < w; i += 3) {
+    if (!on(i, j)) continue;
+    let r = 1;
+    while (r < 80 && on(i - r, j) && on(i + r, j) && on(i, j - r) && on(i, j + r) && on(i - r, j - r) && on(i + r, j + r) && on(i - r, j + r) && on(i + r, j - r)) r++;
+    if (r > best[2]) best = [i, j, r];
+  }
+  return best;
+}
+// 사진첩의 첫 화면: 제목 글자가 창이 되어 그 안으로 무대 사진이 보이고, 내리면 글자 속으로 들어가 사진 한 장이 된다
+function titleB(s) {
+  // 세로로 세운 이름 위에 무대의 실루엣이 겹친다. 내리면 분홍 원이 화면을 덮고, 그 뒤에서 초점 없는 무대 빛이 나와 도입부로 이어진다.
+  const im = doc.images.title, sil = doc.images?.stageSil;
+  const root = h('section', {class: 'sec ink scene tb tv'}), stage = h('div', {class: 'stage'});
+  const col = P(s.lines[0], 'f-head tv-col tb-focus', 'div');
+  const dot = h('div', {class: 'tv-dot'});
+  const fig = sil && okSrc(sil.src) ? h('img', {class: 'tv-sil', src: sil.src, alt: String(sil.alt || '')}) : null;
+  const sub = h('div', {class: 'tv-sub'}, ...s.lines.slice(1).map(ln => P(ln, 'f-head tv-ln', 'div')));
+  const fade = h('div', {class: 'tb-fade'}), toIntro = doc.sections[1]?.kind === 'intro';
+  const photo = h('img', {class: 'tb-photo', src: im.src, alt: ''});
+  if (/^[\d.]+% [\d.]+%$/.test(im.pos || '')) photo.style.objectPosition = im.pos;
+  photo.style.transform = 'scale(1.2)';
+  const bg = h('div', {class: 'tb-bg', 'aria-hidden': 'true'}, h('div', {class: 'tb-wash'}), photo, h('div', {class: 'tb-lift'}), h('div', {class: 'tb-dim'}));
+  const down = h('div', {class: 'f-mono tb-down', 'aria-hidden': 'true'}, '↓');
+  stage.append(col, dot, fig || '', sub, bg, down, fade);
+  root.append(stage);
+  const update = p => {
+    const q = ramp(p, 0.08, 0.95), e = q * q * (3 - 2 * q), d = dot.offsetWidth || 1;
+    dot.style.transform = `scale(${Math.pow(Math.hypot(innerWidth, innerHeight) * 2.1 / d, e).toFixed(3)})`; // 원 하나가 화면을 다 덮을 때까지
+    sub.style.opacity = 1 - ramp(p, 0.2, 0.45);
+    down.style.opacity = 0.7 * (1 - ramp(p, 0.02, 0.12));
+    if (fig) { fig.style.opacity = 1 - ramp(p, 0.9, 1.2); fig.style.transform = `scale(${(1 + 0.1 * e).toFixed(4)})`; }
+    bg.style.opacity = ramp(p, 1.1, 1.75);
+    fade.style.opacity = toIntro ? 0 : ramp(p, 1.5, 1.95); // 다음이 도입부가 아니면 빛이 어두워지며 끝난다
+  };
+  scenes.push({size: () => {}, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(Math.max(0, -r.top / (stage.offsetHeight || innerHeight))); }});
+  return root;
+}
+// 사진첩에만 들어가는 것들: 사진 한 장, 겹쳐 놓은 사진 묶음, 캠코더 영상
+Object.assign(ITEMS, {
+  photo: (it, r) => { const rot = (r() - 0.5) * 4.4, p = printEl(it.key, rot); return p ? layIn(p, rot) : null; },
+  stack: (it, r) => {
+    const ps = it.keys.map(k => { const rot = (r() - 0.5) * 9; const p = printEl(k, rot); if (p) p._rot = rot; return p; }).filter(Boolean);
+    const box = h('div', {class: 'pstack'}, ...ps);
+    return watch(box, v => ps.forEach((p, i) => { // 한 장씩 차례로 겹쳐 놓인다
+      const q = ramp(v, 0.06 + i * 0.11, 0.38 + i * 0.11), e = 1 - (1 - q) * (1 - q);
+      p.style.opacity = Math.min(1, q * 3);
+      p.style.transform = `translateY(${(1 - e) * 80 + (i % 2 ? 14 : -8)}px) rotate(${p._rot + (1 - e) * 6}deg)`;
+    }));
+  },
+  video: it => {
+    const v = doc.videos?.[it.key] || {}, screen = h('div', {class: 'cam-screen'});
+    const yt = /^[\w-]{11}$/.test(v.yt || '') ? v.yt : null, src = /^(?![\/.])[^"'<>()\\:?#\n]+\.(mp4|webm|mov|m4v)$/i.test(v.src || '') ? v.src : null;
+    if (!src && !yt) return null; // 넣은 영상이 없으면 빈 화면을 보여 주지 않는다
+    let vid = null;
+    if (src) { vid = h('video', {src, loop: '', playsinline: '', preload: 'metadata', 'aria-label': String(v.alt || '영상')}); vid.muted = true; screen.append(vid); }
+    else if (!yt) screen.append(h('div', {class: 'f-mono cam-empty'}, String(v.memo || '[영상 자리]')));
+    const play = h('div', {class: 'f-mono cam-osd tl'}, src || yt ? '▶ PLAY' : ''), snd = h('div', {class: 'f-mono cam-osd bl'}, vid ? 'SOUND OFF' : '');
+    const fig = h('figure', {class: 'cam'}, h('div', {class: 'cam-body'}, screen, play, snd, h('div', {class: 'f-mono cam-osd br'}, String(v.date || ''))), v.note ? h('figcaption', {class: 'f-mono memo'}, String(v.note)) : null);
+    if (vid) { fig.style.cursor = 'pointer'; fig.onclick = () => { vid.muted = !vid.muted; snd.textContent = vid.muted ? 'SOUND OFF' : 'SOUND ON'; }; } // 누르면 소리를 켜고 끈다
+    // 화면에 들어오면 틀고, 벗어나면 멈춘다 (자동 재생이 아니라 독자가 그 자리에 왔을 때만)
+    if (mode === 'view' && (vid || yt)) new IntersectionObserver(es => es.forEach(e => {
+      if (vid) { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }
+      else if (e.isIntersecting && !screen.firstChild) screen.append(h('iframe', {src: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${yt}&rel=0`, allow: 'autoplay; encrypted-media', title: String(v.alt || '영상')}));
+      else if (!e.isIntersecting) screen.replaceChildren();
+    }), {threshold: 0.4}).observe(fig);
+    return layIn(fig, 0, 0.04, 0.3);
+  }
+});
+// 구간이 바뀌는 자리에만 놓는 찢긴 종이 띠 (위아래가 다 뜯겨 있다)
+function band(seed) {
+  const r = rnd(seed * 53 + 9), top = [], bot = [];
+  // 뾰족한 톱니가 아니라 손으로 뜯은 결: 높이가 조금씩 이어지며 바뀐다
+  let yt = 4, yb = 4;
+  for (let x = 0; x < 100; x += 0.2 + r() * 1.3) { yt = Math.max(0, Math.min(9, yt + (r() - 0.5) * 4)); top.push(`${x.toFixed(2)}% ${yt.toFixed(1)}px`); }
+  for (let x = 100; x > 0; x -= 0.2 + r() * 1.3) { yb = Math.max(0, Math.min(9, yb + (r() - 0.5) * 4)); bot.push(`${x.toFixed(2)}% calc(100% - ${yb.toFixed(1)}px)`); }
+  const e = h('div', {class: 'band paper', 'aria-hidden': 'true'});
+  e.style.clipPath = `polygon(${top.join(',')},100% 4px,${bot.join(',')},0 calc(100% - 4px))`;
+  return e;
+}
+
+// ---------- 디자인 C: 영화 ----------
+// 본문을 자막 길이로 끊는다. 글자는 바꾸지 않고 쉼표와 마침표에서만 끊는다.
+function subs(t) {
+  // 1) 글에 이미 잡아 둔 줄바꿈이 가장 좋은 끊는 자리다. 줄바꿈이 없는 긴 줄은 쉼표와 마침표에서 끊는다.
+  const units = String(t ?? '').split('\n').map(x => x.trim()).filter(Boolean).flatMap(x => x.length > 40 ? x.split(/(?<=[,.])\s+/) : [x]);
+  // 2) 짧은 조각은 두 줄 자막 길이(38자)까지 이어 붙인다. 문장이 끝나면 거기서 자막도 끝낸다.
+  const out = [];
+  let cur = '';
+  for (const u of units) {
+    if (cur && (cur.length + 1 + u.length > 38 || /\.$/.test(cur))) { out.push(cur); cur = u; } else cur = cur ? cur + ' ' + u : u;
+  }
+  if (cur) out.push(cur);
+  // 3) 그래도 긴 덩어리는 가운데에 가까운 띄어쓰기에서 한 번 더 끊는다. 『 』, 「 」, 따옴표 안에서는 끊지 않는다.
+  return out.flatMap(c => {
+    if (c.length <= 46) return [c];
+    let best = -1, depth = 0, q = false;
+    for (let i = 0; i < c.length; i++) {
+      if ('『「'.includes(c[i])) depth++; else if ('』」'.includes(c[i])) depth--; else if (c[i] === '"') q = !q;
+      if (c[i] === ' ' && !depth && !q && (best < 0 || Math.abs(i - c.length / 2) < Math.abs(best - c.length / 2))) best = i;
+    }
+    return best < 0 ? [c] : [c.slice(0, best), c.slice(best + 1)];
+  });
+}
+console.assert(subs('가나다, 라마바.\n사아자.').join(' ') === '가나다, 라마바. 사아자.', '자막 끊기가 글자를 바꿨다');
+
+// 앨범 다섯 장의 선 (도입부 A안)
+function lineVis(c, now) {
+  const nowT = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
+  const al = (c.albums || []).map(d => ({d, t: tnum(d)})).filter(a => Number.isFinite(a.t)).sort((a, b) => a.t - b.t), pts = [...al, {t: nowT, now: true}];
+  const segs = pts.slice(1).map((a, i) => h('div', {class: 'ht-seg' + (a.now ? ' open' : '') + (i === num(c.hotGap) ? ' hot' : '')}, h('em', {class: 'f-mono'}, spanText(pts[i].t, a.t))));
+  const dots = pts.map(a => h('div', {class: 'ht-pt' + (a.now ? ' now' : '')}, h('i'), h('span', {class: 'f-mono'}, a.now ? '오늘' : "'" + String(a.d).slice(2, 4))));
+  const ht = h('div', {class: 'ht'}, ...segs, ...dots);
+  const last = al.length ? al.at(-1).t : nowT - 4, first = al.length ? al[0].t : last;
+  const set = (q, hot) => {
+    q = clamp01(q);
+    const e = q * q * (3 - 2 * q), a = last + (first - 0.9 - last) * e, X = t => (t - a) / (nowT + 0.5 - a) * 100;
+    pts.forEach((p, i) => {
+      const x = X(p.t);
+      dots[i].style.left = x + '%'; dots[i].style.opacity = x < -1 ? 0 : 1;
+      if (i) { const x0 = Math.max(0, X(pts[i - 1].t)); segs[i - 1].style.left = x0 + '%'; segs[i - 1].style.width = Math.max(0, x - x0) + '%'; }
+    });
+    ht.style.setProperty('--hot', hot);
+  };
+  return {el: h('div', {class: 'tcard'}, ht), set};
+}
+
+// 필름 한 편: 화면에 붙은 프레임 하나와 그 아래 자막 한 자리. 스크롤이 재생이고, 올리면 되감긴다.
+// 컷과 컷 사이: cut(이어지는 이야기), dissolve(같은 이야기의 다른 그림), fade(시간이 훌쩍 지남, 암전)
+function reel(secs) {
+  const now = new Date(), p2 = n => String(n).padStart(2, '0');
+  const corner = h('div', {class: 'f-mono corner'}), frame = h('div', {class: 'frame'}, corner), sub = h('p', {class: 'sub'});
+  const stage = h('div', {class: 'stage rstage'}, frame, sub), root = h('section', {class: 'sec reel'}, stage);
+  const vis = {}, shots = [];
+  const V = (id, make) => { if (!vis[id]) { vis[id] = make(); vis[id].el.classList.add('shot'); frame.append(vis[id].el); } return id; };
+  const add = (sec, v, text, o) => shots.push(Object.assign({sec, vis: [].concat(v), text: String(text || ''), tr: 'cut', len: 0.8}, o));
+  const run = (sec, v, text, first, all) => subs(text).forEach((c, i) => add(sec, v, c, Object.assign({}, all, i ? null : first))); // 한 문장이 자막 여러 장이 된다
+  const img = key => V('img-' + key, () => { const im = doc.images[key], el = h('img', {src: im.src, alt: String(im.alt || '')}); if (/^\d{1,3}% \d{1,3}%$/.test(im.pos || '')) el.style.objectPosition = im.pos; return {el}; }); // 프레임 비율에 맞춰 자를 때 어디를 남길지
+  const black = V('black', () => ({el: h('div')}));
+  const vh = () => stage.offsetHeight || innerHeight;
+
+  for (const s of secs) {
+    if (s.kind === 'poster') {
+      const t = V('title-' + s.id, () => ({el: h('div', {class: 'tcard scrim'}, h('h1', {class: 'f-head ctitle'}, s.lines.map(l => l.t).join('\n')))}));
+      add(s.id, [img('title'), t], '', {len: 1.3, corner: doc.images.title.memo});
+    } else if (s.kind === 'intro') {
+      const v = introView || (s.variant === 'B' ? 'B' : 'A'), c = s[v];
+      if (v === 'A') {
+        const [sy, sm, sd] = ymd(c.start);
+        const months = Math.max(1, (now.getFullYear() - sy) * 12 + now.getMonth() + 1 - sm);
+        const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(sy, sm - 1, sd)) / 864e5);
+        run(s.id, img('teen'), c.s1.t, {tr: 'fade'}, {corner: doc.images.teen.memo});
+        // 암전: 그림이 없는 시간. 구석의 날짜만 한 달씩 넘어간다.
+        add(s.id, black, '', {tr: 'fade', len: () => months * (num(c.pxPerMonth) || 26) / vh(), corner: l => { const mi = Math.round(l * months); return `${sy + Math.floor((sm - 1 + mi) / 12)}. ${p2((sm - 1 + mi) % 12 + 1)}`; }});
+        const dv = V('days', () => ({el: h('div', {class: 'tcard'}, h('div', {class: 'cdays'}, days.toLocaleString('ko-KR'), h('small', {}, '일')))}));
+        run(s.id, dv, c.s3.t, {tr: 'cut'}, {corner: `${now.getFullYear()}. ${p2(now.getMonth() + 1)}. ${p2(now.getDate())}`});
+        const ln = V('line', () => lineVis(c, now));
+        run(s.id, ln, c.s4.t, {tr: 'dissolve', draw: l => vis.line.set(l * 1.5, ramp(l, 0.7, 1))}, {draw: () => vis.line.set(1, 1)});
+        add(s.id, ln, c.s5a.t, {draw: () => vis.line.set(1, 0)});
+        add(s.id, ln, c.s5b.t, {draw: () => vis.line.set(1, 0)});
+      } else {
+        run(s.id, img('live'), c.s1.t, {tr: 'fade'}, {corner: doc.images.live.memo});
+        c.pile.forEach((o, i) => add(s.id, black, o.t, i ? null : {tr: 'fade'})); // 암전 위에 하지 않은 일들이 자막으로만 지나간다
+        add(s.id, black, c.s3a.t); add(s.id, black, c.s3b.t);
+        run(s.id, black, c.s4.t);
+      }
+    } else if (s.kind === 'search') {
+      const tc = V('tc-' + s.id, () => ({el: h('div', {class: 'tcard'}, h('h2', {class: 'f-head ctitle'}, String(s.head.t)))}));
+      add(s.id, tc, '', {tr: 'fade', len: 0.9});
+      run(s.id, tc, s.quiet.t);
+      const ch = V('chart', () => { const c = chartParts(s, 390, 235); return {el: h('div', {class: 'cchart'}, c.wrap), draw: c.draw}; });
+      s.beats.forEach((b, j) => { const cs = subs(b.t); cs.forEach((t, k) => add(s.id, ch, t, Object.assign({corner: 'Google Trends, 대한민국', draw: l => vis.chart.draw(j + (k + l) / cs.length)}, j + k ? null : {tr: 'dissolve'}))); });
+    }
+  }
+  add(shots.at(-1).sec, black, '(디자인 C는 여기까지 만들었습니다)', {tr: 'fade', len: 0.7});
+
+  let starts = [], total = 0, cur = -1;
+  const size = () => { starts = []; total = 0; for (const sh of shots) { starts.push(total); total += typeof sh.len === 'function' ? sh.len() : sh.len; } root.style.height = `calc(${total + 1} * 100svh)`; };
+  const has = (k, id) => k >= 0 && k < shots.length && shots[k].vis.includes(id);
+  const update = p => {
+    p = Math.max(0, Math.min(total - 1e-4, p));
+    let i = shots.length - 1;
+    while (i > 0 && starts[i] > p) i--;
+    const sh = shots[i], l = (p - starts[i]) / ((starts[i + 1] ?? total) - starts[i]);
+    if (i !== cur) { sub.textContent = sh.text; cur = i; } // 자막은 페이드 없이 바뀐다
+    const cn = String((typeof sh.corner === 'function' ? sh.corner(l) : sh.corner) || '');
+    if (corner.textContent !== cn) corner.textContent = cn;
+    for (const id in vis) {
+      let op = 0;
+      for (let k = 0; k < shots.length; k++) if (shots[k].vis.includes(id)) {
+        const a = starts[k], b = starts[k + 1] ?? total, tin = shots[k].tr, tout = shots[k + 1]?.tr;
+        let o = 1;
+        if (k > 0) o *= has(k - 1, id) || tin === 'cut' ? (p >= a ? 1 : 0) : tin === 'fade' ? ramp(p, a, a + 0.28) : ramp(p, a - 0.12, a + 0.12);
+        if (k < shots.length - 1) o *= has(k + 1, id) || tout === 'cut' ? (p < b ? 1 : 0) : tout === 'fade' ? 1 - ramp(p, b - 0.28, b) : 1 - ramp(p, b - 0.12, b + 0.12);
+        op = Math.max(op, o);
+      }
+      vis[id].el.style.opacity = op;
+    }
+    sh.draw?.(l);
+  };
+  size(); update(0);
+  root._top = id => { const k = shots.findIndex(x => x.sec === id); return root.getBoundingClientRect().top + scrollY + (k < 0 ? 0 : starts[k]) * vh() + 2; };
+  root._cur = () => shots[Math.max(0, cur)].sec;
+  scenes.push({size, run: () => { const r = root.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) update(-r.top / vh()); }});
+  return root;
+}
+
+// 디자인을 바꿔도 보던 구간에 머문다
+function currentSec() {
+  const rl = page.querySelector('.reel');
+  if (rl) return rl._cur();
+  let id = null;
+  for (const e of page.querySelectorAll('[data-sec]')) if (e.getBoundingClientRect().top <= innerHeight * 0.5) id = e.dataset.sec;
+  return id;
+}
+function gotoSec(id) {
+  const rl = page.querySelector('.reel');
+  if (rl) return scrollTo(0, rl._top(PROTO.includes(id) ? id : PROTO.at(-1)));
+  const all = [...page.querySelectorAll('[data-sec]')], e = all.find(x => x.dataset.sec === id) || all.at(-1);
+  if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY + 2);
+}
+
+// 사진첩의 사진: 아래에서 천천히 올라와 놓이고, 넘어갈 때는 위로 빠진다 (디자인 B)
+function layPrint(el, p, T) {
+  const q = ramp(p, -0.6, 0.3), o = 1 - ramp(p, T - 0.45, T - 0.05);
+  el.style.opacity = Math.min(1, q * 2.5) * o;
+  el.style.transform = `translateY(${(1 - q) * 80 - (1 - o) * 60}px) rotate(${-1.4 + (1 - q) * 5 - (1 - o) * 3}deg)`;
+}
+
 // ---------- 그리기 ----------
-const KINDS = {poster: [poster, 'paper', 'paper'], intro: [intro, 'ink', 'ink'], search: [search, 'paper', 'ink'], pending: [pending, 'paper', 'paper']}; // [그리는 함수, 윗면, 아랫면]
+const KINDS = {poster: [poster, s => s.face || 'paper'], intro: [intro, () => 'ink'], search: [search, () => 'paper', () => 'ink'], months: [months, () => 'paper'], chant: [chant, () => 'ink'], flow: [flow, s => s.face || 'paper'], pending: [pending, () => 'paper']}; // [그리는 함수, 윗면, 아랫면(없으면 윗면과 같음)]
 function render() {
-  scenes = []; picked = null;
+  scenes = []; watched = []; picked = null;
+  const d = D();
+  document.body.classList.remove('d-A', 'd-B', 'd-C');
+  document.body.classList.add('d-' + d);
   const nodes = [];
   let below = null;
-  doc.sections.forEach((s, i) => {
+  if (d === 'C') nodes.push(reel(doc.sections.filter(s => PROTO.includes(s.id)))); // 영화는 전체가 한 편의 필름이다
+  else doc.sections.forEach((s, i) => {
     const K = KINDS[s.kind];
     if (!K) return;
-    if (below && below !== K[1]) nodes.push(tear(i * 11 + 3, K[1])); // 면이 바뀌는 경계에만 찢긴 선
-    nodes.push(...[K[0](s)].flat());
-    below = K[2];
+    const face = d === 'B' ? 'ink' : K[1](s); // 사진첩은 처음부터 끝까지 검은 속지
+    if (d === 'B' && nodes.length > 1) nodes.push(band(i)); // 첫 화면 바로 다음에는 띠를 두지 않는다
+    if (below && below !== face) nodes.push(tear(i * 11 + 3, face)); // 면이 바뀌는 경계에만 찢긴 선
+    if (d === 'B' && s.open) { const pr = printEl(s.open, -1.2); if (pr) nodes.push(h('section', {class: 'sec ink flow moodsec'}, layIn(pr, -1.2))); } // 구간을 여는 사진 한 장
+    const out = [(d === 'B' && s.kind === 'poster' ? posterB : K[0])(s)].flat();
+    out[0].dataset.sec = s.id;
+    nodes.push(...out);
+    below = d === 'B' ? 'ink' : (K[2] || K[1])(s);
   });
   page.replaceChildren(...nodes);
   const r = document.documentElement.style;
   for (const k of ['ink', 'paper', 'pink']) if (cleanColor(doc.colors[k])) r.setProperty('--' + k, doc.colors[k]);
   const iv = doc.sections.find(s => s.kind === 'intro'), cur = iv ? (introView || (iv.variant === 'B' ? 'B' : 'A')) : null;
-  document.querySelectorAll('#tools .sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
+  document.querySelectorAll('#tools .sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (b.parentElement.dataset.k === 'design' ? design : cur)));
+  scenes.forEach(x => x.size());
   fitLines();
   onScroll();
 }
@@ -439,14 +1387,25 @@ function onScroll() {
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
+    if (!doc) return; // 글을 불러오기 전에 스크롤 위치가 되살아나는 경우
     scenes.forEach(s => s.run());
+    for (const [el, fn] of watched) { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.3 && r.bottom > -innerHeight * 0.3) fn(1 - r.top / innerHeight); }
     const max = document.documentElement.scrollHeight - innerHeight;
     $('bar').style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    // 사진첩(디자인 B): 읽어 내려갈수록 속지가 서서히 어두워진다. 끝에서도 완전한 검정은 아니다.
+    if (D() === 'B' && cleanColor(doc.album.from) && cleanColor(doc.album.to)) {
+      const t = max > 0 ? Math.min(1, scrollY / max) : 0, hx = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), a = hx(doc.album.from), b = hx(doc.album.to);
+      const st = document.body.style, mix = (x, y) => (x + (y - x) * t).toFixed(3);
+      st.setProperty('--ink', `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`);
+      // 살짝만: 사진은 바랜 정도가 줄고 대비와 채도가 조금 오르며, 글자는 조금 밝아진다
+      st.setProperty('--pc', mix(0.9, 1.04)); st.setProperty('--ps', mix(0.72, 0.9)); st.setProperty('--pf', mix(0.24, 0.08));
+      st.setProperty('--paper', `rgb(${[[205, 232], [196, 225], [178, 210]].map(([x, y]) => Math.round(x + (y - x) * t)).join(',')})`);
+    } else for (const k of ['--ink', '--pc', '--ps', '--pf', '--paper']) document.body.style.removeProperty(k);
   });
 }
 addEventListener('scroll', onScroll, {passive: true});
 addEventListener('resize', () => { scenes.forEach(s => s.size()); fitLines(); onScroll(); });
-document.fonts?.ready.then(() => { fitLines(); onScroll(); });
+document.fonts?.ready.then(() => { scenes.forEach(s => s.size()); fitLines(); onScroll(); });
 
 // ---------- 에딧 패널 ----------
 function pick(e) {
@@ -502,7 +1461,10 @@ function renderPanel() {
   out.push(sec('색 (세 가지)', false,
     field(doc.colors, 'ink', '먹', 'color', 1, () => { render(); save(); }),
     field(doc.colors, 'paper', '종이', 'color', 1, () => { render(); save(); }),
-    field(doc.colors, 'pink', '진달래', 'color', 1, () => { render(); save(); })));
+    field(doc.colors, 'pink', '진달래', 'color', 1, () => { render(); save(); }),
+    h('div', {class: 'hint'}, '아래 둘은 디자인 B(사진첩)의 속지 색입니다. 읽어 내려가는 동안 처음 색에서 끝 색으로 서서히 바뀝니다.'),
+    field(doc.album, 'from', '사진첩 처음', 'color', 1, () => save()),
+    field(doc.album, 'to', '사진첩 끝', 'color', 1, () => save())));
 
   const imp = h('input', {type: 'file', accept: '.js,.json'});
   imp.onchange = async () => {
@@ -535,6 +1497,7 @@ function normalize(d) {
   if (!d || !Array.isArray(d.sections)) throw new Error('sections 목록이 없습니다.');
   d.meta = d.meta || {};
   d.colors = Object.assign({ink: '#1b1815', paper: '#e3dfd6', pink: '#d98aa6'}, d.colors);
+  d.album = Object.assign({from: '#40372f', to: '#121010'}, d.album); // 사진첩 속지의 처음 색과 끝 색
   d.sections = d.sections.filter(s => s && typeof s === 'object' && KINDS[s.kind]);
   return d;
 }
@@ -568,16 +1531,33 @@ function setMode(m) {
     try { saved = await dbGet(); } catch (e) { say('자동 저장을 쓸 수 없는 브라우저입니다'); }
     $('modeBtn').onclick = () => { introView = null; setMode(mode === 'edit' ? 'view' : 'edit'); };
     document.querySelectorAll('#tools .sw button').forEach(b => b.onclick = () => {
-      introView = b.dataset.v; render();
-      page.querySelector('.scene')?.scrollIntoView(); // 안을 바꾸면 도입부 처음부터 다시 본다
+      if (b.parentElement.dataset.k === 'design') {
+        const at = currentSec(); // 디자인을 바꿔도 보던 구간에 머문다
+        design = b.dataset.v;
+        try { localStorage.setItem('bs-design', design); } catch (e) {}
+        render(); gotoSec(at); onScroll();
+      } else { introView = b.dataset.v; render(); gotoSec('intro'); onScroll(); } // 안을 바꾸면 도입부 처음부터 다시 본다
     });
   } else $('tools').remove();
   const seed = structuredClone(window.JOURNAL);
   // 구간 목록과 순서는 journal.js를 따르고, 같은 구간을 브라우저에서 고친 적이 있으면 그 내용을 쓴다 (구간이 늘어나도 고친 글이 남게)
   if (saved && Array.isArray(saved.sections)) {
-    seed.sections = seed.sections.map(s => saved.sections.find(x => x && x.id === s.id && x.kind === s.kind) || s);
+    seed.sections = seed.sections.map(s => {
+      const o = saved.sections.find(x => x && x.id === s.id && x.kind === s.kind);
+      if (!o || num(o.rev) < num(s.rev)) return s;
+      // 한 디자인에만 들어가는 항목(사진, 영상)은 journal.js에 나중에 생겼을 수 있다. 저장본에 없으면 같은 자리에 끼워 넣는다.
+      const same = (x, y) => x.only === y.only && x.type === y.type && JSON.stringify(x.key ?? x.keys) === JSON.stringify(y.key ?? y.keys);
+      if (Array.isArray(s.items) && Array.isArray(o.items)) s.items.forEach((it, i) => { if (it.only && !o.items.some(y => same(y, it))) o.items.splice(Math.min(i, o.items.length), 0, it); });
+      return o;
+    });
     if (saved.colors) seed.colors = saved.colors;
+    if (saved.album) seed.album = saved.album;
   }
+  // 빈 검정 구간을 절반으로 줄인 변경을 이 브라우저의 저장본에도 한 번만 적용한다
+  try {
+    const iv0 = seed.sections.find(x => x.kind === 'intro');
+    if (iv0?.A && !localStorage.getItem('bs-gap-halved')) { if (iv0.A.pxPerMonth === 52) iv0.A.pxPerMonth = 26; localStorage.setItem('bs-gap-halved', '1'); }
+  } catch (e) {}
   doc = normalize(seed);
   console.assert(new Set(doc.sections.map(s => s.id)).size === doc.sections.length, '구간 id가 겹칩니다');
   setMode(EDITABLE && location.hash === '#edit' ? 'edit' : 'view');
