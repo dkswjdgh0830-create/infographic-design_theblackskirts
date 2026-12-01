@@ -349,7 +349,7 @@ body.d-B,body.d-C{--ink:#1a1613;--paper:#d8cfbd;--pink:#d98aa6}
 .flow .p-curtain{width:min(72%,360px)}
 /* 화면을 채우는 한 단어 */
 .wordbeat{min-height:96svh}
-.word{margin:0;font-size:min(46vw,44svh)!important;line-height:.9;letter-spacing:-.03em;color:var(--pink);white-space:nowrap;will-change:transform,opacity,filter}
+.word{margin:0;font-size:min(46vw,44svh)!important;line-height:.9;letter-spacing:-.03em;color:var(--pink);white-space:nowrap;will-change:transform,opacity}
 /* 선 위의 앨범 커버 */
 .ht-cv{position:absolute;left:-21px;bottom:13px;width:42px;height:42px;object-fit:cover;border:3px solid #ebe4d2;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:rotate(var(--r,0deg));filter:saturate(.8) sepia(.15)}
 .ht-pt.has i{width:6px;height:6px;left:-3px;top:-3px}
@@ -469,7 +469,7 @@ body.edit #panel{display:block}
 <script src="journal.js"></script>
 <script>
 // 배포할 때 false로 바꾸면 에딧과 저자용 버튼이 사라진다.
-const EDITABLE = true;
+const EDITABLE = false; // 공개판: 에딧과 디자인/도입부 전환 단추를 두지 않는다. 글은 journal.js를 직접 고친다
 
 const FONTS = {
   head: ['제목 (Black Han Sans)', '"Black Han Sans"'],
@@ -790,7 +790,7 @@ const ITEMS = {
   head: (it, r) => {
     if (D() === 'B' && it.big) {
       const e = P(it, 'f-head word', 'h2');
-      return watch(h('div', {class: 'beat wordbeat'}, e), v => { const a = ramp(v, 0.18, 0.62); e.style.opacity = a; e.style.filter = a < 1 ? `blur(${((1 - a) * 22).toFixed(1)}px)` : ''; e.style.transform = `scale(${(1.3 - 0.3 * a).toFixed(3)})`; });
+      return watch(h('div', {class: 'beat wordbeat'}, e), v => { const a = ramp(v, 0.18, 0.62); e.style.opacity = a; e.style.filter = a < 1 ? 'blur(' + ((1 - a) * 22).toFixed(1) + 'px)' : ''; e.style.transform = 'scale(' + (1.3 - 0.3 * a).toFixed(3) + ')'; }); // 번져 있다가 또렷해진다
     }
     if (!it.strip) return P(it, 'f-head', 'h2');
     const e = P(it, 'f-head hstrip', 'h2');
@@ -1058,7 +1058,7 @@ function chant(s) {
 
 // ---------- 디자인 A / B / C ----------
 // 글은 한 벌이고, 디자인은 그 글을 그리는 방식만 다르다. 무엇을 볼지는 이 브라우저에만 기억한다.
-let design = (() => { try { const v = localStorage.getItem('bs-design'); return ['A', 'B', 'C'].includes(v) ? v : 'A'; } catch (e) { return 'A'; } })();
+let design = 'B'; // 디자인 B(사진첩)로 확정
 const D = () => mode === 'edit' ? 'A' : design; // 고칠 때는 A의 펼친 화면을 쓴다 (고친 글은 셋 다에 반영된다)
 const PROTO = ['title', 'intro', 'rest']; // B와 C는 아직 이 세 구간만 있다
 const okSrc = s => /^(?![\/.])[^"'<>()\\:?#\n]+\.(png|jpe?g|webp|avif|gif)$/i.test(s || '');
@@ -1507,7 +1507,7 @@ function idb() {
 async function dbGet() { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get('doc'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function dbSet(v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, 'doc'); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); }
 let timer;
-const say = s => { $('status').textContent = s; };
+const say = s => { const e = $('status'); if (e) e.textContent = s; }; // 공개판에는 상태 표시줄이 없다
 function save() {
   clearTimeout(timer);
   say('저장 중');
@@ -1518,7 +1518,7 @@ function setMode(m) {
   mode = m;
   document.body.classList.toggle('view', m === 'view');
   document.body.classList.toggle('edit', m === 'edit');
-  $('modeBtn').textContent = m === 'edit' ? '보기로' : '에딧';
+  if ($('modeBtn')) $('modeBtn').textContent = m === 'edit' ? '보기로' : '에딧';
   history.replaceState(null, '', m === 'edit' ? '#edit' : location.pathname + location.search);
   if (m === 'view') say('');
   render();
